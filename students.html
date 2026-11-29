@@ -37,7 +37,7 @@
     .topbar-inner { max-width: 1100px; margin: 0 auto; }
     .brand { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; }
     .brand-mark { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--saffron); color: var(--ink); display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; }
-    .school-tag { display: block; font-size: 0.8rem; font-weight: 600; color: #b9c4dc; }
+    .school-tag { display: block; font-size: .8rem; font-weight: 600; color: #b9c4dc; }
     .topbar h1 { font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
     .header-actions { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 14px; scrollbar-width: none; }
     .header-actions::-webkit-scrollbar { display: none; }
@@ -47,16 +47,14 @@
     .container { max-width: 1100px; margin: 16px auto 32px; padding: 0 14px; display: flex; flex-direction: column; gap: 16px; }
     .card { background: var(--card); border-radius: var(--radius); padding: 16px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20,33,61,.04); }
     .card h2 { font-size: 1.15rem; }
-    .hint { font-size: 0.92rem; color: var(--muted); margin-top: 2px; }
+    .hint { font-size: .92rem; color: var(--muted); margin-top: 2px; }
 
-    label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 5px; color: var(--ink-soft); }
+    label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; color: var(--ink-soft); }
     input, select {
       width: 100%; min-height: 46px; padding: 10px 12px; border: 1.5px solid #c8d1e2; border-radius: 10px;
       font: inherit; font-size: 1rem; background: #fff; color: var(--ink);
     }
     input:focus, select:focus { border-color: var(--teal); outline: 3px solid rgba(15,118,110,.2); outline-offset: 0; }
-    .form-group { margin-bottom: 12px; }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; border: none;
@@ -69,12 +67,27 @@
     .btn-primary { background: var(--teal); color: #fff; }
     .btn-success { background: var(--green); color: #fff; }
     .btn-light { background: #e9edf5; color: var(--ink); }
+    .btn-danger { background: #fde4e1; color: #9a1c12; }
+    .btn-danger:hover { background: var(--red); color: #fff; }
     .full { width: 100%; }
 
     .msg { margin-top: 12px; border-radius: 10px; padding: 9px 12px; font-size: .95rem; font-weight: 600; background: var(--tint); color: var(--ink-soft); }
     .msg:empty { display: none; }
     .msg.ok { background: #dcf5e7; color: #0f5f38; }
     .msg.err { background: #fde4e1; color: #9a1c12; }
+    .msg.warn { background: #fdf0dc; color: #8a4b00; }
+
+    /* ---- वर्ग अनुसार विवरण (फोटो जैसी तालिका) ---- */
+    .school-banner { border: 2px solid #000; background: #fff; text-align: center; font-weight: 800; font-size: clamp(1.25rem, 5vw, 2.3rem); padding: 6px 8px; margin-bottom: 14px; letter-spacing: .01em; }
+    .sum-wrap { overflow-x: auto; border: 1px solid #000; }
+    .sum-table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: .86rem; text-align: center; background: #fff; color: #000; }
+    .sum-table th, .sum-table td { border: 1px solid #000; padding: 4px 6px; }
+    .sum-table th { font-weight: 700; }
+    .sum-table .ttl { font-size: 1.05rem; padding: 8px; }
+    .sum-table .rt { color: #e00000; }
+    .sum-table .tot { font-weight: 800; }
+    .sum-table tfoot td { font-weight: 700; }
+    .sum-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 
     /* रिपोर्ट */
     .rep-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
@@ -83,7 +96,8 @@
 
     /* सूची */
     .list-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
-    @media (min-width: 700px) { .list-head { flex-direction: row; justify-content: space-between; align-items: center; } .list-head input { max-width: 300px; } }
+    .list-tools { display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 700px) { .list-head { flex-direction: row; justify-content: space-between; align-items: center; } .list-tools { flex-direction: row; } .list-tools input { width: 280px; } }
     .count-chip { display: inline-block; background: #e6eefb; color: #1e3f7a; border-radius: 999px; padding: 1px 12px; font-size: .88rem; font-weight: 700; vertical-align: middle; }
     .class-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
     @media (min-width: 560px) { .class-chips { grid-template-columns: repeat(5, 1fr); } }
@@ -96,19 +110,20 @@
     .students { display: grid; grid-template-columns: 1fr; gap: 10px; }
     @media (min-width: 700px) { .students { grid-template-columns: 1fr 1fr; } }
     @media (min-width: 1000px) { .students { grid-template-columns: repeat(3, 1fr); } }
-    .scard { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+    .scard { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
     .scard .info { flex: 1; min-width: 0; }
     .scard .nm { font-weight: 800; font-size: 1.05rem; line-height: 1.3; overflow-wrap: anywhere; }
-    .scard .sub { font-size: .88rem; color: var(--muted); font-weight: 600; overflow-wrap: anywhere; }
+    .scard .sub { font-size: .86rem; color: var(--muted); font-weight: 600; overflow-wrap: anywhere; }
+    .scard .acts { display: flex; flex-direction: column; gap: 6px; }
     .empty { text-align: center; color: var(--muted); padding: 28px 10px; grid-column: 1 / -1; }
 
-    .avatar { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; background: #e6eefb; color: #1e3f7a; display: inline-grid; place-items: center; font-weight: 800; font-size: 1.3rem; flex: none; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
-    .avatar.lg { width: 96px; height: 96px; font-size: 2rem; }
+    .avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: #e6eefb; color: #1e3f7a; display: inline-grid; place-items: center; font-weight: 800; font-size: 1.3rem; flex: none; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); }
+    .avatar.lg { width: 92px; height: 92px; font-size: 2rem; }
 
     /* विंडो */
     .modal { position: fixed; inset: 0; background: rgba(13,22,38,.7); display: flex; justify-content: center; align-items: flex-end; z-index: 999; }
-    .modal-card { background: #fff; width: 100%; max-width: 560px; max-height: 94vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 16px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
-    @media (min-width: 700px) { .modal { align-items: center; padding: 16px; } .modal-card { border-radius: 18px; padding: 22px; } }
+    .modal-card { background: #fff; width: 100%; max-width: 640px; max-height: 94vh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 16px 16px 0; }
+    @media (min-width: 700px) { .modal { align-items: center; padding: 16px; } .modal-card { border-radius: 18px; padding: 22px 22px 0; } }
     .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
     .modal-head h3 { font-size: 1.2rem; }
     .photo-box { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
@@ -116,6 +131,11 @@
     .video-wrapper { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #0d1626; border-radius: 12px; overflow: hidden; margin-bottom: 10px; }
     .video-wrapper video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
     .sep { height: 1px; background: var(--line); margin: 14px 0; }
+    .sec h4 { font-size: 1rem; margin: 6px 0 10px; color: var(--teal-dark); }
+    .grid2 { display: grid; grid-template-columns: 1fr; gap: 10px 12px; margin-bottom: 8px; }
+    @media (min-width: 520px) { .grid2 { grid-template-columns: 1fr 1fr; } .span2 { grid-column: 1 / -1; } }
+    .modal-foot { position: sticky; bottom: 0; background: #fff; padding: 12px 0 calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); margin-top: 10px; display: flex; gap: 10px; }
+    .modal-foot .btn { flex: 1; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
@@ -132,13 +152,26 @@
       <nav class="header-actions" aria-label="मुख्य मेनू">
         <a href="home.html" class="btn btn-sm">होम</a>
         <a href="attendance.html" class="btn btn-sm">उपस्थिति</a>
+        <a href="import-students.html" class="btn btn-sm">डेटा अपलोड (CSV)</a>
         <button type="button" id="logout-btn" class="btn btn-logout btn-sm">लॉगआउट</button>
       </nav>
     </div>
   </header>
 
   <main class="container">
-    <!-- रिपोर्ट डाउनलोड -->
+    <!-- वर्ग अनुसार विवरण -->
+    <section class="card">
+      <div class="school-banner">GMS HARIPURA 23190824401</div>
+      <div class="sum-wrap">
+        <table class="sum-table" id="sum-table"><tbody><tr><td>डेटा लोड हो रहा है...</td></tr></tbody></table>
+      </div>
+      <p id="sum-note" class="msg warn hidden"></p>
+      <div class="sum-actions">
+        <button type="button" id="sum-dl" class="btn btn-light btn-sm">⬇ सारांश Excel (CSV)</button>
+      </div>
+    </section>
+
+    <!-- उपस्थिति रिपोर्ट डाउनलोड -->
     <section class="card">
       <h2>उपस्थिति रिपोर्ट डाउनलोड</h2>
       <p class="hint">तारीख और कक्षा चुनकर Excel (CSV) फाइल डाउनलोड करें।</p>
@@ -169,7 +202,10 @@
     <section class="card">
       <div class="list-head">
         <h2>विद्यार्थी सूची <span id="count" class="count-chip">0</span></h2>
-        <input type="search" id="search" placeholder="नाम या पिता के नाम से खोजें" aria-label="खोजें" />
+        <div class="list-tools">
+          <input type="search" id="search" placeholder="नाम, पिता का नाम या Adm No. से खोजें" aria-label="खोजें" />
+          <button type="button" id="add-btn" class="btn btn-primary">➕ नया विद्यार्थी जोड़ें</button>
+        </div>
       </div>
       <div id="chips" class="class-chips"></div>
       <div id="list" class="students"><div class="empty">डेटा लोड हो रहा है...</div></div>
@@ -177,11 +213,11 @@
     </section>
   </main>
 
-  <!-- जानकारी / फोटो बदलने की विंडो -->
-  <div id="edit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="विद्यार्थी की जानकारी बदलें">
+  <!-- जोड़ने / बदलने की विंडो -->
+  <div id="edit-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="विद्यार्थी की जानकारी">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>विद्यार्थी की जानकारी</h3>
+        <h3 id="m-title">विद्यार्थी की जानकारी</h3>
         <button type="button" id="m-close" class="btn btn-light btn-sm">बंद करें ✕</button>
       </div>
 
@@ -193,7 +229,6 @@
           <input type="file" id="m-file" accept="image/*" class="hidden" />
         </div>
       </div>
-
       <div id="cam-box" class="hidden">
         <div class="video-wrapper"><video id="m-video" autoplay muted playsinline></video></div>
         <button type="button" id="m-snap-btn" class="btn btn-primary full" style="margin-bottom:10px">फोटो खींचें</button>
@@ -203,21 +238,12 @@
       <div class="sep"></div>
 
       <form id="m-form" novalidate>
-        <div class="form-group"><label for="m-name">विद्यार्थी का नाम</label><input type="text" id="m-name" required /></div>
-        <div class="form-group"><label for="m-father">पिता का नाम</label><input type="text" id="m-father" required /></div>
-        <div class="form-row">
-          <div class="form-group">
-            <label for="m-class">कक्षा</label>
-            <select id="m-class" required>
-              <option value="">कक्षा चुनें</option>
-              <option value="1">कक्षा 1</option><option value="2">कक्षा 2</option><option value="3">कक्षा 3</option><option value="4">कक्षा 4</option>
-              <option value="5">कक्षा 5</option><option value="6">कक्षा 6</option><option value="7">कक्षा 7</option><option value="8">कक्षा 8</option>
-            </select>
-          </div>
-          <div class="form-group"><label for="m-roll">क्रमांक</label><input type="number" id="m-roll" min="1" inputmode="numeric" required /></div>
-        </div>
-        <button type="submit" id="m-save" class="btn btn-success full">बदलाव सेव करें</button>
+        <div id="form-fields"></div>
         <p id="m-msg" class="msg" role="status"></p>
+        <div class="modal-foot">
+          <button type="button" id="m-del" class="btn btn-danger hidden">🗑 हटाएँ</button>
+          <button type="submit" id="m-save" class="btn btn-success">सेव करें</button>
+        </div>
       </form>
     </div>
   </div>
@@ -241,6 +267,47 @@
       a.href = url; a.download = filename;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    }
+
+    // ---- फॉर्म के सभी कॉलम (CSV वाले सभी) ----
+    const FORM = [
+      { sec: "बुनियादी जानकारी", items: [
+        ["name", "विद्यार्थी का नाम *", "text", "span2"], ["fatherName", "पिता का नाम", "text"], ["motherName", "माता का नाम", "text"],
+        ["class", "कक्षा *", "class"], ["rollNo", "कक्षा में क्रमांक (claas sr)", "number"],
+        ["srNo", "क्रम (sr)", "number"], ["admNo", "प्रवेश क्रमांक (Adm No.)", "text"] ] },
+      { sec: "व्यक्तिगत विवरण", items: [
+        ["dob", "जन्म तिथि (D.O.B.)", "date"], ["gender", "लिंग (Gender)", "gender"],
+        ["category", "श्रेणी (Category)", "category"], ["samagraId", "समग्र आईडी", "num"] ] },
+      { sec: "आधार, मोबाइल व बैंक", items: [
+        ["aadhar", "आधार नंबर", "num"], ["mobile", "मोबाइल नंबर", "tel"], ["ifsc", "IFSC कोड", "text"],
+        ["accountNo", "खाता नंबर", "num"], ["accountHolder", "खाताधारक का नाम", "text", "span2"] ] }
+    ];
+    const ALL = FORM.flatMap((s) => s.items);
+    const OPTS = {
+      class: [1, 2, 3, 4, 5, 6, 7, 8].map((c) => [String(c), `कक्षा ${c}`]),
+      gender: [["बालक", "बालक"], ["बालिका", "बालिका"]],
+      category: [["OBC", "पिछड़ा वर्ग (OBC)"], ["SC", "SC"], ["ST", "ST"], ["General", "सामान्य (General)"]]
+    };
+
+    // ---- वर्ग / लिंग पहचान (फोटो वाली तालिका के लिए) ----
+    const GROUPS = [
+      { k: "obc", label: "पिछड़ा वर्ग" }, { k: "sc", label: "SC वर्ग" }, { k: "st", label: "ST वर्ग" },
+      { k: "gen", label: "सामान्य वर्ग" }, { k: "other", label: "अन्य" }
+    ];
+    function catOf(v) {
+      const s = norm(v);
+      if (!s) return "other";
+      if (/obc|पिछड|ओबीसी|^bc$/.test(s)) return "obc";
+      if (/^sc$|\bsc\b|अनुसूचित जाति|एससी/.test(s)) return "sc";
+      if (/^st$|\bst\b|जनजाति|एसटी/.test(s)) return "st";
+      if (/gen|सामान्य|जनरल|^ur$|unreserved/.test(s)) return "gen";
+      return "other";
+    }
+    function genOf(v) {
+      const s = norm(v);
+      if (/^(f|female|girl|बालिका|महिला|लड़की|लडकी)/.test(s)) return "g";
+      if (/^(m|male|boy|बालक|पुरुष|लड़का|लडका)/.test(s)) return "b";
+      return "";
     }
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -282,7 +349,7 @@
 
       let students = [];
       let filterClass = "all";
-      let editing = null, pending = null, stream = null, saving = false;
+      let editing = null, pending = null, stream = null, saving = false, dobRaw = "";
       const today = todayISO();
       $("r-date").value = today;
 
@@ -302,11 +369,65 @@
           render();
         } catch (err) {
           console.error(err);
-          $("list").innerHTML = `<div class="empty">डेटा लोड नहीं हो सका, इंटरनेट जाँचें।</div>`;
+          $("list").innerHTML = `<div class="empty">डेटा लोड नहीं हो सका, इंटरनेट/Rules जाँचें।</div>`;
         }
       }
 
+      // ---------- वर्ग अनुसार विवरण तालिका ----------
+      function buildSummary() {
+        const stat = {};
+        for (let c = 1; c <= 8; c++) { stat[c] = {}; GROUPS.forEach((g) => { stat[c][g.k] = { b: 0, g: 0, t: 0 }; }); stat[c].total = 0; }
+        let noGender = 0;
+        students.forEach((s) => {
+          const c = Number(s.class);
+          if (!stat[c]) return;
+          const cat = catOf(s.category), gen = genOf(s.gender);
+          stat[c][cat].t++;
+          if (gen === "b") stat[c][cat].b++; else if (gen === "g") stat[c][cat].g++; else noGender++;
+          stat[c].total++;
+        });
+        const show = GROUPS.filter((g) => ["obc", "sc", "gen"].includes(g.k) || Object.values(stat).some((x) => x[g.k].t > 0));
+        return { stat, show, noGender };
+      }
+
+      function renderSummary() {
+        const { stat, show, noGender } = buildSummary();
+        const sum = (g, f) => Object.values(stat).reduce((a, x) => a + x[g][f], 0);
+        const grand = Object.values(stat).reduce((a, x) => a + x.total, 0);
+        const cols = 3 * show.length + 2;
+        let html = `<thead><tr><th class="ttl" colspan="${cols}">वर्ग अनुसार विवरण</th></tr>
+          <tr><th rowspan="2">कक्षा</th>${show.map((g) => `<th colspan="3">${g.label}</th>`).join("")}<th rowspan="2">कुल</th></tr>
+          <tr>${show.map(() => "<th>बालक</th><th>बालिका</th><th>कुल</th>").join("")}</tr></thead><tbody>`;
+        for (let c = 1; c <= 8; c++) {
+          html += `<tr><td>${c}</td>${show.map((g) => `<td>${stat[c][g.k].b}</td><td>${stat[c][g.k].g}</td><td class="rt">${stat[c][g.k].t}</td>`).join("")}<td class="tot">${stat[c].total}</td></tr>`;
+        }
+        html += `</tbody><tfoot><tr><td>कुल</td>${show.map((g) => `<td>${sum(g.k, "b")}</td><td>${sum(g.k, "g")}</td><td class="rt">${sum(g.k, "t")}</td>`).join("")}<td class="tot">${grand}</td></tr></tfoot>`;
+        $("sum-table").innerHTML = html;
+
+        const other = sum("other", "t");
+        const notes = [];
+        if (noGender) notes.push(`${noGender} विद्यार्थियों का लिंग दर्ज नहीं है (वे सिर्फ़ "कुल" में गिने गए हैं)`);
+        if (other && !show.some((g) => g.k === "other")) notes.push(`${other} विद्यार्थियों की श्रेणी दर्ज नहीं है`);
+        if (show.some((g) => g.k === "other")) notes.push(`"अन्य" में वे विद्यार्थी हैं जिनकी श्रेणी खाली या अलग लिखी है`);
+        $("sum-note").textContent = "⚠ " + notes.join("। ");
+        $("sum-note").classList.toggle("hidden", !notes.length);
+      }
+
+      $("sum-dl").addEventListener("click", () => {
+        const { stat, show } = buildSummary();
+        const head = ["कक्षा"];
+        show.forEach((g) => head.push(`${g.label} - बालक`, `${g.label} - बालिका`, `${g.label} - कुल`));
+        head.push("कुल");
+        const rows = [];
+        for (let c = 1; c <= 8; c++) rows.push([c, ...show.flatMap((g) => [stat[c][g.k].b, stat[c][g.k].g, stat[c][g.k].t]), stat[c].total]);
+        rows.push(["कुल", ...show.flatMap((g) => ["b", "g", "t"].map((f) => Object.values(stat).reduce((a, x) => a + x[g.k][f], 0))),
+          Object.values(stat).reduce((a, x) => a + x.total, 0)]);
+        downloadCsv(`GMS-Haripura-Class-Wise-Summary-${today}.csv`, head, rows);
+      });
+
+      // ---------- सूची ----------
       function render() {
+        renderSummary();
         const all = sortedStudents();
         $("count").textContent = String(all.length);
         const chips = [["all", "सभी", all.length]];
@@ -317,7 +438,7 @@
         const q = norm($("search").value);
         const list = all.filter((s) =>
           (filterClass === "all" || String(s.class) === filterClass) &&
-          (!q || norm(`${s.name} ${s.fatherName}`).includes(q)));
+          (!q || norm(`${s.name} ${s.fatherName} ${s.admNo}`).includes(q)));
         if (!list.length) { $("list").innerHTML = `<div class="empty">कोई विद्यार्थी नहीं मिला।</div>`; return; }
         $("list").innerHTML = list.map((s) => `
           <div class="scard">
@@ -325,9 +446,12 @@
             <div class="info">
               <div class="nm">${esc(s.name)}</div>
               <div class="sub">पिता: ${esc(s.fatherName || "-")}</div>
-              <div class="sub">कक्षा ${esc(s.class || "-")} · क्रमांक ${esc(s.rollNo || "-")}</div>
+              <div class="sub">कक्षा ${esc(s.class || "-")} · क्रमांक ${esc(s.rollNo || "-")}${s.admNo ? " · Adm " + esc(s.admNo) : ""}</div>
             </div>
-            <button type="button" class="btn btn-light btn-sm" data-edit="${esc(s.id)}">✏️ बदलें</button>
+            <div class="acts">
+              <button type="button" class="btn btn-light btn-sm" data-edit="${esc(s.id)}">✏️ बदलें</button>
+              <button type="button" class="btn btn-danger btn-sm" data-del="${esc(s.id)}">🗑 हटाएँ</button>
+            </div>
           </div>`).join("");
       }
 
@@ -337,11 +461,14 @@
       });
       $("search").addEventListener("input", render);
       $("list").addEventListener("click", (e) => {
-        const b = e.target.closest("[data-edit]"); if (!b) return;
-        openEdit(b.dataset.edit);
+        const ed = e.target.closest("[data-edit]");
+        if (ed) { openForm(students.find((s) => s.id === ed.dataset.edit)); return; }
+        const dl = e.target.closest("[data-del]");
+        if (dl) deleteStudent(students.find((s) => s.id === dl.dataset.del));
       });
+      $("add-btn").addEventListener("click", () => openForm(null));
 
-      // ---- रिपोर्ट डाउनलोड ----
+      // ---------- उपस्थिति रिपोर्ट डाउनलोड ----------
       $("dl-btn").addEventListener("click", async () => {
         const d = $("r-date").value || today;
         const cls = $("r-class").value, st = $("r-status").value;
@@ -366,34 +493,61 @@
         } finally { btn.disabled = false; }
       });
 
-      // ---- विंडो ----
-      function paintPhoto() {
-        $("m-photo").innerHTML = avatar($("m-name").value || (editing && editing.name), (pending && pending.photo) || (editing && editing.photo), true);
+      // ---------- फॉर्म बनाना ----------
+      function buildForm() {
+        $("form-fields").innerHTML = FORM.map((sec) => `<div class="sec"><h4>${sec.sec}</h4><div class="grid2">` +
+          sec.items.map(([k, label, type, span]) => {
+            let input;
+            if (OPTS[type]) input = `<select id="f-${k}"><option value="">${type === "class" ? "कक्षा चुनें" : "चुनें"}</option>${OPTS[type].map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("")}</select>`;
+            else {
+              const attr = type === "number" ? 'type="number" min="0" inputmode="numeric"' : type === "date" ? 'type="date"'
+                : type === "num" ? 'type="text" inputmode="numeric"' : type === "tel" ? 'type="text" inputmode="tel"' : 'type="text"';
+              input = `<input id="f-${k}" ${attr} autocomplete="off" />`;
+            }
+            return `<div class="${span || ""}"><label for="f-${k}">${label}</label>${input}${k === "dob" ? '<small class="hint" id="dob-hint"></small>' : ""}</div>`;
+          }).join("") + `</div></div>`).join("");
       }
-      function openEdit(id) {
-        editing = students.find((s) => s.id === id);
-        if (!editing) return;
-        pending = null;
-        $("m-name").value = editing.name || "";
-        $("m-father").value = editing.fatherName || "";
-        $("m-class").value = String(editing.class || "");
-        $("m-roll").value = editing.rollNo || "";
+      buildForm();
+
+      function setSelect(el, val) {
+        if (val && ![...el.options].some((o) => o.value === val)) el.add(new Option(val, val));
+        el.value = val;
+      }
+
+      function openForm(s) {
+        editing = s || null; pending = null; dobRaw = "";
+        $("m-title").textContent = s ? "विद्यार्थी की जानकारी बदलें" : "नया विद्यार्थी जोड़ें";
+        $("m-del").classList.toggle("hidden", !s);
+        $("m-save").textContent = s ? "बदलाव सेव करें" : "विद्यार्थी जोड़ें";
+        ALL.forEach(([k]) => {
+          const el = $("f-" + k);
+          const v = s && s[k] != null ? s[k] : "";
+          if (k === "dob") {
+            if (/^\d{4}-\d{2}-\d{2}$/.test(v)) el.value = v; else { el.value = ""; dobRaw = String(v); }
+            $("dob-hint").textContent = dobRaw ? `पुरानी तिथि: ${dobRaw} (नई तिथि चुनेंगे तभी बदलेगी)` : "";
+          } else if (el.tagName === "SELECT") setSelect(el, String(v));
+          else el.value = (k === "rollNo" && v === 0) ? "" : v;
+        });
         say("photo-msg", ""); say("m-msg", "");
         stopCam();
         paintPhoto();
         $("edit-modal").classList.remove("hidden");
         document.body.style.overflow = "hidden";
       }
-      function closeEdit() {
+      function closeForm() {
         stopCam();
         $("edit-modal").classList.add("hidden");
         document.body.style.overflow = "";
         editing = null; pending = null;
       }
-      $("m-close").addEventListener("click", closeEdit);
-      $("edit-modal").addEventListener("click", (e) => { if (e.target === $("edit-modal")) closeEdit(); });
+      $("m-close").addEventListener("click", closeForm);
+      $("edit-modal").addEventListener("click", (e) => { if (e.target === $("edit-modal")) closeForm(); });
+      function paintPhoto() {
+        $("m-photo").innerHTML = avatar($("f-name").value || (editing && editing.name), (pending && pending.photo) || (editing && editing.photo), true);
+      }
+      $("f-name").addEventListener("input", () => { if (!(pending && pending.photo) && !(editing && editing.photo)) paintPhoto(); });
 
-      // ---- फोटो: कैमरा / गैलरी ----
+      // ---------- फोटो: कैमरा / गैलरी ----------
       function stopCam() {
         if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
         $("m-video").srcObject = null;
@@ -401,7 +555,7 @@
       }
       async function faceFrom(canvas) {
         if (!(await ensureModels())) throw new Error(MODEL_ERR);
-        const det = await faceapi.detectSingleFace(canvas, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+        const det = await faceapi.detectSingleFace(canvas, new faceapi.TinyFaceDetectorOptions({ inputSize: 416, scoreThreshold: 0.55 })).withFaceLandmarks().withFaceDescriptor();
         if (!det) throw new Error("चेहरा स्पष्ट नहीं दिखा। सीधे सामने से, रोशनी में और सिर्फ़ एक बच्चे का फोटो लें।");
         const b = det.detection.box, vw = canvas.width, vh = canvas.height;
         const side = Math.min(Math.max(b.width, b.height) * 1.7, vw, vh);
@@ -414,7 +568,7 @@
       }
       function sameFace(descriptor) {
         const dist = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; s += d * d; } return Math.sqrt(s); };
-        return students.find((p) => p.id !== editing.id && p.descriptor && p.descriptor.length === descriptor.length && dist(descriptor, p.descriptor) < 0.45);
+        return students.find((p) => (!editing || p.id !== editing.id) && p.descriptor && p.descriptor.length === descriptor.length && dist(descriptor, p.descriptor) < 0.45);
       }
       async function takeFace(canvas) {
         say("photo-msg", "चेहरा जाँचा जा रहा है...");
@@ -424,7 +578,7 @@
           if (other) { say("photo-msg", `यह चेहरा किसी और विद्यार्थी (${other.name}) से मिलता है। सही बच्चे का फोटो लें।`, "err"); return; }
           pending = r;
           paintPhoto();
-          say("photo-msg", "नया फोटो तैयार है। नीचे 'बदलाव सेव करें' दबाएँ।", "ok");
+          say("photo-msg", "नया फोटो तैयार है। नीचे 'सेव करें' दबाएँ।", "ok");
         } catch (err) { say("photo-msg", err.message || "फोटो नहीं लिया जा सका।", "err"); }
       }
 
@@ -447,7 +601,6 @@
         await takeFace(c);
         if (pending) stopCam();
       });
-
       $("m-gal-btn").addEventListener("click", () => $("m-file").click());
       $("m-file").addEventListener("change", async (e) => {
         const f = e.target.files && e.target.files[0];
@@ -468,35 +621,76 @@
         finally { URL.revokeObjectURL(url); }
       });
 
-      // ---- सेव ----
+      // ---------- सेव (नया / बदलाव) ----------
       $("m-form").addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (saving || !editing) return;
-        const name = $("m-name").value.trim(), fatherName = $("m-father").value.trim();
-        const cls = $("m-class").value, rollNo = Number($("m-roll").value);
-        if (!name) { say("m-msg", "विद्यार्थी का नाम लिखें।", "err"); return; }
-        if (!fatherName) { say("m-msg", "पिता का नाम लिखें।", "err"); return; }
-        if (!cls) { say("m-msg", "कक्षा चुनें।", "err"); return; }
-        if (!rollNo || rollNo < 1) { say("m-msg", "सही क्रमांक लिखें।", "err"); return; }
-        const dup = students.find((s) => s.id !== editing.id && norm(s.name) === norm(name) && norm(s.fatherName) === norm(fatherName) && String(s.class) === cls);
-        if (dup) { say("m-msg", `${name} (कक्षा ${cls}) पहले से दर्ज है, इसलिए यह जानकारी नहीं रखी जा सकती।`, "err"); return; }
+        if (saving) return;
+        const o = {};
+        ALL.forEach(([k]) => { o[k] = $("f-" + k).value.trim(); });
+        if (!o.name) { say("m-msg", "विद्यार्थी का नाम लिखें।", "err"); return; }
+        if (!o.class) { say("m-msg", "कक्षा चुनें।", "err"); return; }
+
+        ["samagraId", "aadhar", "mobile", "accountNo"].forEach((k) => { o[k] = o[k].replace(/[\s-]/g, ""); });
+        o.ifsc = o.ifsc.replace(/\s/g, "").toUpperCase();
+        o.dob = o.dob || dobRaw;
+        o.rollNo = Number(o.rollNo) || 0;
+        o.srNo = o.srNo === "" ? "" : Number(o.srNo);
+
+        const changed = (k) => !editing || String(editing[k] ?? "") !== String(o[k] ?? "");
+        if (o.aadhar && changed("aadhar") && !/^\d{12}$/.test(o.aadhar)) { say("m-msg", "आधार नंबर 12 अंकों का होना चाहिए।", "err"); return; }
+        if (o.mobile && changed("mobile") && !/^\d{10}$/.test(o.mobile)) { say("m-msg", "मोबाइल नंबर 10 अंकों का होना चाहिए।", "err"); return; }
+        if (o.ifsc && changed("ifsc") && !/^[A-Z]{4}0[A-Z0-9]{6}$/.test(o.ifsc)) { say("m-msg", "IFSC कोड सही नहीं है (जैसे SBIN0001234)।", "err"); return; }
+
+        const others = students.filter((s) => !editing || s.id !== editing.id);
+        if (o.admNo && others.some((s) => norm(s.admNo) === norm(o.admNo))) { say("m-msg", `Adm No. ${o.admNo} किसी और विद्यार्थी का है।`, "err"); return; }
+        if (others.some((s) => norm(s.name) === norm(o.name) && norm(s.fatherName) === norm(o.fatherName) && String(s.class) === o.class)) {
+          say("m-msg", `${o.name} (कक्षा ${o.class}, पिता: ${o.fatherName || "-"}) पहले से दर्ज है।`, "err"); return;
+        }
 
         saving = true;
         $("m-save").disabled = true;
         try {
-          const data = { name, fatherName, class: cls, rollNo };
-          if (pending) { data.descriptor = pending.descriptor; data.photo = pending.photo; }
-          await db.collection("students").doc(editing.id).update(data);
-          Object.assign(students.find((s) => s.id === editing.id), data);
-          const nm = name;
-          closeEdit();
+          const data = { ...o };
+          if (pending) { data.descriptor = pending.descriptor; data.descriptors = [{ v: pending.descriptor }]; data.photo = pending.photo; }
+          const ts = firebase.firestore.FieldValue.serverTimestamp();
+          data.updatedAt = ts;
+          let msg;
+          if (editing) {
+            await db.collection("students").doc(editing.id).update(data);
+            Object.assign(students.find((s) => s.id === editing.id), data);
+            msg = `${o.name} की जानकारी सेव हो गई।`;
+          } else {
+            data.createdAt = ts; data.source = "manual";
+            const ref = await db.collection("students").add(data);
+            students.push({ id: ref.id, ...data });
+            msg = `${o.name} जुड़ गया।` + (pending ? "" : " (चेहरा अभी नहीं जुड़ा, फोटो जोड़ने के लिए 'बदलें' दबाएँ)");
+          }
+          closeForm();
           render();
-          say("list-msg", `${nm} की जानकारी सेव हो गई।`, "ok");
+          say("list-msg", msg, "ok");
         } catch (err) {
           console.error(err);
-          say("m-msg", "सेव नहीं हो सका, इंटरनेट जाँचकर दोबारा कोशिश करें।", "err");
+          say("m-msg", err && err.code === "permission-denied" ? "Firebase की अनुमति (Rules) नहीं है।" : "सेव नहीं हो सका, इंटरनेट जाँचकर दोबारा कोशिश करें।", "err");
         } finally { saving = false; $("m-save").disabled = false; }
       });
+
+      // ---------- हटाना ----------
+      async function deleteStudent(s) {
+        if (!s || saving) return;
+        if (!confirm(`"${s.name}" (कक्षा ${s.class || "-"}) को हटाना है?\n\nयह Firebase से हमेशा के लिए हट जाएगा और वापस नहीं आएगा।`)) return;
+        saving = true;
+        try {
+          await db.collection("students").doc(s.id).delete();
+          students = students.filter((x) => x.id !== s.id);
+          if (editing && editing.id === s.id) closeForm();
+          render();
+          say("list-msg", `${s.name} हटा दिया गया।`, "ok");
+        } catch (err) {
+          console.error(err);
+          say("list-msg", err && err.code === "permission-denied" ? "Firebase की अनुमति (Rules) नहीं है।" : "हटाया नहीं जा सका, इंटरनेट जाँचें।", "err");
+        } finally { saving = false; }
+      }
+      $("m-del").addEventListener("click", () => deleteStudent(editing));
 
       loadStudents();
     }
