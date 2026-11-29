@@ -1,0 +1,275 @@
+<!-- ===== शासकीय एकीकृत माध्यमिक विद्यालय हरिपुरा : हेडर =====
+     इस पूरे हिस्से को हर पेज में <body> के ठीक बाद चिपकाएँ।
+     (Tailwind की ज़रूरत नहीं है; सारा CSS नीचे #header-scope के अंदर ही है,
+      इसलिए बाकी पेजों के डिज़ाइन पर कोई असर नहीं पड़ेगा।) -->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+<style>
+  /* हेडर की ऊँचाई (ऊपर की पट्टी 32px + मुख्य हेडर 76px) — बाकी पेज इसे इस्तेमाल कर सकते हैं */
+  :root { --header-h: 108px; }
+
+  /* ▼ रंग यहाँ से बदलें */
+  #header-scope {
+    --h-dark: #08283e;
+    --h-main: #0b3c5d;
+    --h-accent: #e67e22;
+    font-family: 'Mukta', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color: #1e293b; line-height: 1.4; font-size: 16px;
+  }
+  #header-scope *, #header-scope *::before, #header-scope *::after { box-sizing: border-box; }
+  #header-scope a { text-decoration: none; color: inherit; }
+  #header-scope button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; padding: 0; }
+  #header-scope ul { list-style: none; margin: 0; padding: 0; }
+
+  /* ऊपर की पतली पट्टी */
+  #header-scope .hs-strip {
+    position: fixed; top: 0; left: 0; right: 0; height: 32px; z-index: 90;
+    background: var(--h-dark); color: #fff; font-size: 12px;
+    display: flex; justify-content: space-between; align-items: center; padding: 0 14px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  }
+  #header-scope .hs-strip .l { display: flex; align-items: center; gap: 8px; }
+  #header-scope .hs-strip .muted { color: #e2e8f0; font-weight: 600; }
+  #header-scope .hs-strip .gold { color: #fbbf24; font-weight: 800; letter-spacing: .02em; }
+  #header-scope .hs-strip .r { display: flex; align-items: center; gap: 12px; }
+  #header-scope .hs-strip .r button { font-size: 12px; font-weight: 700; padding: 4px 6px; }
+  #header-scope .hs-strip .r button:hover { color: #fcd34d; }
+  #header-scope .hs-strip .sep { opacity: .4; }
+  @media (max-width: 520px) { #header-scope .hs-strip .muted { display: none; } }
+
+  /* मुख्य हेडर */
+  #header-scope .hs-header {
+    position: fixed; top: 32px; left: 0; right: 0; height: 76px; z-index: 80;
+    background: #fff; border-bottom: 4px solid var(--h-accent);
+    box-shadow: 0 4px 10px rgba(0,0,0,.1); display: flex; align-items: center; padding: 0 14px;
+  }
+  #header-scope .hs-inner { max-width: 1200px; margin: 0 auto; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  #header-scope .hs-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  #header-scope .hs-logo {
+    flex: none; width: 50px; height: 50px; border-radius: 10px; overflow: hidden; background: var(--h-main);
+    display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: background .2s;
+  }
+  #header-scope .hs-brand:hover .hs-logo { background: var(--h-accent); }
+  #header-scope .hs-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #header-scope .hs-logo i { font-size: 24px; color: #fcd34d; display: none; }
+  #header-scope .hs-name { display: flex; flex-direction: column; min-width: 0; }
+  #header-scope .hs-name b {
+    font-size: 15px; font-weight: 800; color: var(--h-main); line-height: 1.25;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  #header-scope .hs-name small { font-size: 11px; font-weight: 700; color: var(--h-accent); margin-top: 2px; letter-spacing: .02em; }
+  @media (min-width: 640px) { #header-scope .hs-name b { font-size: 20px; } #header-scope .hs-name small { font-size: 12px; } }
+
+  #header-scope .hs-menu-btn {
+    flex: none; display: inline-flex; align-items: center; gap: 8px; background: var(--h-main); color: #fff;
+    padding: 9px 14px; border-radius: 10px; font-weight: 700; font-size: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+    transition: background .2s;
+  }
+  #header-scope .hs-menu-btn:hover { background: var(--h-accent); }
+  #header-scope .hs-menu-btn span { display: none; }
+  @media (min-width: 768px) { #header-scope .hs-menu-btn span { display: inline; } }
+
+  /* फिक्स्ड पट्टियों के नीचे की जगह */
+  #header-scope .hs-spacer { height: 108px; }
+
+  /* डेस्कटॉप नेविगेशन */
+  #header-scope .hs-nav { display: none; background: var(--h-main); color: #fff; border-bottom: 2px solid #0f172a; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  @media (min-width: 768px) { #header-scope .hs-nav { display: block; } }
+  #header-scope .hs-nav-in { max-width: 1200px; margin: 0 auto; padding: 0 14px; display: flex; align-items: stretch; justify-content: space-between; }
+  #header-scope .hs-links { display: flex; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+  #header-scope .hs-links::-webkit-scrollbar { display: none; }
+  #header-scope .hs-link {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 15px; font-size: 14px; font-weight: 700;
+    color: #f1f5f9; border-right: 1px solid rgba(255,255,255,.1); transition: background .15s;
+  }
+  #header-scope .hs-link i { color: #fcd34d; font-size: 13px; }
+  #header-scope .hs-link:hover { background: rgba(0,0,0,.22); }
+  #header-scope .hs-link.active { background: var(--h-accent); color: #fff; }
+  #header-scope .hs-logout-d { display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 14px; font-weight: 700; color: #fecaca; white-space: nowrap; }
+  #header-scope .hs-logout-d:hover { color: #fff; background: rgba(0,0,0,.22); }
+
+  /* साइड मेनू (मोबाइल + बटन दबाने पर) */
+  #header-scope .hs-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 9998;
+    opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s;
+  }
+  #header-scope .hs-aside {
+    position: fixed; top: 0; left: 0; bottom: 0; width: 300px; max-width: 86vw; z-index: 9999; background: #fff;
+    transform: translateX(-105%); transition: transform .3s; display: flex; flex-direction: column;
+    box-shadow: 0 0 30px rgba(0,0,0,.35);
+  }
+  #header-scope.hs-open .hs-overlay { opacity: 1; visibility: visible; }
+  #header-scope.hs-open .hs-aside { transform: none; }
+
+  #header-scope .hs-aside-top { background: var(--h-main); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  #header-scope .hs-aside-top b { display: block; font-size: 15px; font-weight: 800; line-height: 1.3; }
+  #header-scope .hs-aside-top small { display: block; font-size: 12px; color: #cbd5e1; margin-top: 2px; word-break: break-all; }
+  #header-scope .hs-aside-top .x { font-size: 24px; color: #fff; padding: 4px 6px; }
+  #header-scope .hs-aside-top .x:hover { color: #fcd34d; }
+  #header-scope .hs-aside-body { flex: 1; overflow-y: auto; padding: 8px 0 14px; }
+  #header-scope .hs-side a {
+    display: flex; align-items: center; gap: 14px; padding: 13px 20px; font-size: 15px; font-weight: 700; color: #334155;
+    border-bottom: 1px solid #f1f5f9; border-left: 4px solid transparent;
+  }
+  #header-scope .hs-side a i { width: 20px; text-align: center; color: var(--h-main); }
+  #header-scope .hs-side a:hover { background: #f1f5f9; color: var(--h-main); }
+  #header-scope .hs-side a.active { background: #fff4e8; color: var(--h-accent); border-left-color: var(--h-accent); }
+  #header-scope .hs-side a.active i { color: var(--h-accent); }
+
+  #header-scope .hs-quick { padding: 18px 20px 4px; }
+  #header-scope .hs-quick p { margin: 0 0 10px; font-size: 11px; font-weight: 800; letter-spacing: .08em; color: #94a3b8; text-transform: uppercase; }
+  #header-scope .hs-quick div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #header-scope .hs-quick a { background: #f1f5f9; border-radius: 8px; padding: 10px 6px; text-align: center; font-size: 13px; font-weight: 700; color: #334155; transition: background .15s, color .15s; }
+  #header-scope .hs-quick a:hover { background: var(--h-main); color: #fff; }
+
+  #header-scope .hs-aside-foot { padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid #e2e8f0; background: #f8fafc; }
+  #header-scope .hs-logout-m {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border-radius: 10px;
+    background: #fde4e1; color: #9a1c12; font-size: 15px; font-weight: 800;
+  }
+  #header-scope .hs-logout-m:hover { background: #b42318; color: #fff; }
+  #header-scope .hs-school { text-align: center; font-size: 11px; font-weight: 700; color: #64748b; margin-top: 10px; }
+</style>
+
+<div id="header-scope">
+  <!-- ऊपर की पट्टी -->
+  <div class="hs-strip">
+    <div class="l">
+      <span class="muted">शासकीय विद्यालय पोर्टल</span>
+      <span class="gold">कक्षा 1–8</span>
+    </div>
+    <div class="r">
+      <button type="button" onclick="hsFont(-1)" title="फ़ॉन्ट छोटा करें">A-</button>
+      <button type="button" onclick="hsFont(0)" title="सामान्य फ़ॉन्ट">A</button>
+      <button type="button" onclick="hsFont(1)" title="फ़ॉन्ट बड़ा करें">A+</button>
+      <span class="sep">|</span>
+      <span class="gold" style="font-weight:600;color:#fcd34d">हिंदी</span>
+    </div>
+  </div>
+
+  <!-- मुख्य हेडर -->
+  <header class="hs-header">
+    <div class="hs-inner">
+      <a href="home.html" class="hs-brand">
+        <!-- ▼ लोगो: src में अपनी इमेज की लिंक डालें (न खुले तो आइकन दिखेगा) -->
+        <span class="hs-logo">
+          <img src="https://placehold.co/100x100/0b3c5d/ffffff?text=LOGO" alt="स्कूल का लोगो"
+               onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </span>
+        <span class="hs-name">
+          <b>शासकीय एकीकृत माध्यमिक विद्यालय हरिपुरा</b>
+          <small>GMS HARIPURA 1 TO 8</small>
+        </span>
+      </a>
+      <button type="button" class="hs-menu-btn" onclick="hsToggle()" aria-label="मेनू खोलें">
+        <i class="fa-solid fa-bars"></i><span>मेनू</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="hs-spacer"></div>
+
+  <!-- डेस्कटॉप नेविगेशन -->
+  <nav class="hs-nav" aria-label="मुख्य मेनू">
+    <div class="hs-nav-in">
+      <div class="hs-links">
+        <a href="home.html" class="hs-link"><i class="fa-solid fa-house"></i><span>होम</span></a>
+        <a href="attendance.html" class="hs-link"><i class="fa-solid fa-user-check"></i><span>उपस्थिति</span></a>
+        <a href="mdm.html" class="hs-link"><i class="fa-solid fa-bowl-food"></i><span>MDM</span></a>
+        <a href="jawak.html" class="hs-link"><i class="fa-solid fa-paper-plane"></i><span>जावक</span></a>
+        <a href="nirikshan.html" class="hs-link"><i class="fa-solid fa-clipboard-check"></i><span>निरीक्षण / अवलोकन</span></a>
+        <a href="monthly-test.html" class="hs-link"><i class="fa-solid fa-pen-to-square"></i><span>मासिक टेस्ट अंक</span></a>
+        <a href="halfyearly-result.html" class="hs-link"><i class="fa-solid fa-award"></i><span>अर्धवार्षिक परिणाम</span></a>
+        <a href="admission-report.html" class="hs-link"><i class="fa-solid fa-chart-column"></i><span>एडमिशन रिपोर्ट</span></a>
+      </div>
+      <button type="button" class="hs-logout-d" onclick="hsLogout()"><i class="fa-solid fa-right-from-bracket"></i><span>लॉगआउट</span></button>
+    </div>
+  </nav>
+
+  <!-- साइड मेनू -->
+  <div class="hs-overlay" onclick="hsToggle()"></div>
+  <aside class="hs-aside" aria-label="साइड मेनू">
+    <div class="hs-aside-top">
+      <div>
+        <b>शासकीय एकीकृत माध्यमिक विद्यालय हरिपुरा</b>
+        <small id="hs-user"></small>
+      </div>
+      <button type="button" class="x" onclick="hsToggle()" aria-label="मेनू बंद करें"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="hs-aside-body">
+      <nav class="hs-side">
+        <a href="home.html"><i class="fa-solid fa-house"></i><span>होम</span></a>
+        <a href="attendance.html"><i class="fa-solid fa-user-check"></i><span>बच्चों की उपस्थिति</span></a>
+        <a href="mdm.html"><i class="fa-solid fa-bowl-food"></i><span>MDM</span></a>
+        <a href="jawak.html"><i class="fa-solid fa-paper-plane"></i><span>जावक</span></a>
+        <a href="nirikshan.html"><i class="fa-solid fa-clipboard-check"></i><span>निरीक्षण / अवलोकन</span></a>
+        <a href="monthly-test.html"><i class="fa-solid fa-pen-to-square"></i><span>मासिक टेस्ट अंक</span></a>
+        <a href="halfyearly-result.html"><i class="fa-solid fa-award"></i><span>अर्धवार्षिक परीक्षा परिणाम</span></a>
+        <a href="admission-report.html"><i class="fa-solid fa-chart-column"></i><span>एडमिशन रिपोर्ट</span></a>
+      </nav>
+
+      <div class="hs-quick">
+        <p>रोज़ के काम</p>
+        <div>
+          <a href="attendance.html">उपस्थिति</a>
+          <a href="mdm.html">MDM</a>
+          <a href="jawak.html">जावक</a>
+          <a href="nirikshan.html">निरीक्षण</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="hs-aside-foot">
+      <button type="button" class="hs-logout-m" onclick="hsLogout()"><i class="fa-solid fa-right-from-bracket"></i><span>लॉगआउट</span></button>
+      <div class="hs-school">GMS HARIPURA 1 TO 8</div>
+    </div>
+  </aside>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('header-scope');
+
+    window.hsToggle = function () {
+      var open = root.classList.toggle('hs-open');
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+
+    var size = 100;
+    window.hsFont = function (d) {
+      size = d === 0 ? 100 : Math.min(125, Math.max(85, size + d * 5));
+      document.documentElement.style.fontSize = size + '%';
+    };
+
+    window.hsLogout = async function () {
+      try { if (typeof auth !== 'undefined') await auth.signOut(); } catch (e) {}
+      window.location.href = 'index.html';
+    };
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && root.classList.contains('hs-open')) window.hsToggle();
+    });
+
+    // अभी खुला पेज मेनू में चिह्नित करना
+    function base(u) { return (u || '').split('?')[0].split('#')[0].split('/').pop().replace(/\.html$/, '') || 'index'; }
+    var here = base(window.location.pathname);
+    root.querySelectorAll('.hs-link, .hs-side a').forEach(function (a) {
+      if (base(a.getAttribute('href')) === here) a.classList.add('active');
+    });
+
+    // लॉगिन किए हुए का ईमेल दिखाना
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof auth === 'undefined') return;
+      auth.onAuthStateChanged(function (u) {
+        document.getElementById('hs-user').textContent = u && u.email ? u.email : '';
+      });
+    });
+  })();
+</script>
+<!-- ===== हेडर समाप्त ===== -->
