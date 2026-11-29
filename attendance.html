@@ -1,12 +1,6 @@
----
-layout: null
-title: MP
----
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-{% include header.html %}
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#14213d" />
@@ -588,8 +582,9 @@ title: MP
         studentsCache = stuSnap.docs.map((doc) => ({
           id: doc.id,
           ...doc.data(),
-          descriptor: new Float32Array(doc.data().descriptor),
-          descriptors: (doc.data().descriptors || [doc.data().descriptor]).map((d) => new Float32Array(Array.isArray(d) ? d : d.v))
+          descriptor: new Float32Array(doc.data().descriptor || []),
+          descriptors: (doc.data().descriptors || (doc.data().descriptor ? [doc.data().descriptor] : []))
+            .map((d) => new Float32Array(Array.isArray(d) ? d : (d && d.v) || []))
         }));
         presentStudentIds = new Set((attDoc.exists ? attDoc.data().students : []) || []);
         renderTable(targetDate);
@@ -611,6 +606,7 @@ title: MP
             className: s.class ? `कक्षा ${s.class}` : "-",
             rollNo: s.rollNo || "-",
             date: targetDate,
+            hasFace: !!(s.descriptor && s.descriptor.length === 128),
             status: presentStudentIds.has(s.id) ? "Present" : "Absent"
           }));
       }
@@ -660,7 +656,7 @@ title: MP
           <tr>
             <td data-label="क्र.">${i + 1}</td>
             <td data-label="फोटो">${avatarHtml(r.name, r.photo, false)}</td>
-            <td data-label="नाम" class="cell-name">${esc(r.name)}</td>
+            <td data-label="नाम" class="cell-name">${esc(r.name)}${r.hasFace ? "" : ' <span class="tag" style="background:#fdebd0;color:#8a4b00">चेहरा नहीं जुड़ा</span>'}</td>
             <td data-label="पिता का नाम">${esc(r.fatherName)}</td>
             <td data-label="कक्षा">${esc(r.className)}</td>
             <td data-label="क्रमांक">${esc(r.rollNo)}</td>
@@ -800,9 +796,9 @@ title: MP
       }
 
       function runRecognition(mode) {
-        const candidates = studentsCache;
+        const candidates = studentsCache.filter((p) => p.descriptor && p.descriptor.length === 128);
         if (!candidates.length) {
-          cameraFeedback.textContent = "पहले ऊपर से बच्चे ऐड करें।";
+          cameraFeedback.textContent = "किसी बच्चे का चेहरा रजिस्टर नहीं है। 'फोटो बदलें' से चेहरा जोड़ें।";
           return;
         }
         // सख्ती: t = अधिकतम दूरी, m = पहले और दूसरे सबसे मिलते बच्चे के बीच न्यूनतम अंतर
