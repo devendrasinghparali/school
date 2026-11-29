@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#14213d" />
+  <title>रसोइया उपस्थिति | GMS HARIPURA 1 TO 8</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root { --ink: #14213d; --ink-soft: #3d4a63; --muted: #6b7690; --teal: #0f766e; --saffron: #e8890c; --bg: #eef1f6; --line: #dde3ee; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: "Mukta", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--ink); min-height: 100vh; min-height: 100dvh; line-height: 1.5; font-size: 16px;
+      display: flex; flex-direction: column;
+    }
+    :focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+
+    .topbar { background: var(--ink); color: #fff; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px; border-bottom: 4px solid var(--saffron); }
+    .topbar-inner { max-width: 1000px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .brand-mark { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--saffron); color: var(--ink); display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; }
+    .school-tag { display: block; font-size: .8rem; font-weight: 600; color: #b9c4dc; }
+    .topbar h1 { font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
+
+    main { flex: 1; display: grid; place-items: center; padding: 24px 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
+    .card {
+      width: 100%; max-width: 460px; background: #fff; border: 1px solid var(--line); border-radius: 22px;
+      padding: 34px 22px 26px; text-align: center; box-shadow: 0 12px 34px rgba(20, 33, 61, .1);
+    }
+    .icon {
+      width: 92px; height: 92px; border-radius: 26px; margin: 0 auto 18px; display: grid; place-items: center;
+      background: #e3f5e6; color: #2b8a3e;
+    }
+    .icon svg { width: 50px; height: 50px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .badge { display: inline-block; background: #fdf0dc; color: #8a4b00; border: 1px solid #f3d9a8; border-radius: 999px; padding: 3px 14px; font-size: .88rem; font-weight: 800; margin-bottom: 10px; }
+    h2 { font-size: 1.5rem; font-weight: 800; line-height: 1.3; }
+    .soon { font-size: 1.15rem; font-weight: 700; color: var(--teal); margin-top: 6px; }
+    p.note { color: var(--muted); font-size: .98rem; margin-top: 10px; }
+    .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 10px 16px; border-radius: 12px;
+      text-decoration: none; font: inherit; font-size: 1.02rem; font-weight: 700; transition: transform .1s, background .15s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-light { background: #e9edf5; color: var(--ink); }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-mark" aria-hidden="true">GMS</div>
+      <div>
+        <span class="school-tag">GMS HARIPURA 1 TO 8</span>
+        <h1>रसोइया उपस्थिति</h1>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M7 14v6h10v-6"/><path d="M7 14a3.5 3.5 0 0 1-.6-6.9 4.5 4.5 0 0 1 8.4-1.1A3.5 3.5 0 0 1 17 14"/><path d="M7 17h10"/></svg>
+      </div>
+      <span class="badge">🚧 निर्माणाधीन</span>
+      <h2>रसोइया उपस्थिति</h2>
+      <p class="soon">यह पेज जल्द उपलब्ध होगा</p>
+      <p class="note">हम इस सुविधा पर काम कर रहे हैं। तब तक बाकी सभी सुविधाएँ पहले की तरह इस्तेमाल करें।</p>
+
+      <div class="actions">
+        <a href="home.html" class="btn btn-primary">होम पर वापस जाएँ</a>
+        <a href="attendance.html" class="btn btn-light">बच्चों की उपस्थिति</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
