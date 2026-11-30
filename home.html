@@ -5,7 +5,6 @@ title: home page
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  {% include header.html %}
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#14213d" />
@@ -20,7 +19,6 @@ title: home page
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script defer src="firebase-config.js"></script>
-  <script defer src="app.js"></script>
 
   <style>
     :root {
@@ -106,14 +104,7 @@ title: home page
   </style>
 </head>
 <body data-page="home">
-  <!-- ===== हेडर: यहाँ अपना हेडर लगाएँ =====
-       नीचे के दोनों छिपे तत्व app.js (लॉगिन/लॉगआउट) के लिए पहले जैसे ही रखे हैं।
-       अपना हेडर बनाते समय इन्हीं id को उसमें ले जाएँ। -->
-  <div id="site-header">
-    <span id="user-email-badge" hidden></span>
-    <button id="logout-btn" type="button" hidden>लॉगआउट</button>
-  </div>
-  <!-- ===== हेडर समाप्त ===== -->
+  {% include header.html %}
 
   <main class="container">
     <!-- आज का सारांश -->
@@ -127,8 +118,8 @@ title: home page
         <span class="stat-label">आज उपस्थित बच्चे</span>
       </div>
       <div class="stat s2">
-        <strong id="dash-cooks-count" class="stat-value">0 / 4</strong>
-        <span class="stat-label">आज उपस्थित रसोइए (4 में से)</span>
+        <strong id="dash-cooks-count" class="stat-value">0 / 0</strong>
+        <span class="stat-label">आज उपस्थित रसोइए</span>
       </div>
       <div class="stat s3">
         <strong id="dash-mdm-count" class="stat-value">0</strong>
@@ -242,6 +233,42 @@ title: home page
 
     <p class="foot">शासकीय एकीकृत माध्यमिक विद्यालय हरिपुरा</p>
   </main>
+
+  <script>
+    // ---- आज का सारांश (सीधे Firebase से, अपने आप अपडेट) ----
+    document.addEventListener("DOMContentLoaded", function () {
+      if (typeof auth === "undefined" || typeof db === "undefined") return;
+      var $ = function (id) { return document.getElementById(id); };
+      var n = new Date();
+      var iso = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
+      var cookIds = null, attCooks = [];
+      var fail = function () {
+        ["dash-students-count", "dash-cooks-count", "dash-mdm-count"].forEach(function (id) { $(id).textContent = "—"; });
+      };
+      function paintCooks() {
+        if (cookIds === null) return;
+        var p = attCooks.filter(function (id) { return cookIds.indexOf(id) > -1; }).length;
+        $("dash-cooks-count").textContent = p + " / " + cookIds.length;
+      }
+      auth.onAuthStateChanged(function (user) {
+        if (!user) { window.location.href = "index.html"; return; }
+        db.collection("attendance").doc(iso).onSnapshot(function (doc) {
+          var d = doc.exists ? doc.data() : {};
+          $("dash-students-count").textContent = String((d.students || []).length);
+          attCooks = d.cooks || [];
+          paintCooks();
+        }, fail);
+        db.collection("cooks").get().then(function (snap) {
+          cookIds = snap.docs.map(function (x) { return x.id; });
+          paintCooks();
+        }).catch(fail);
+        db.collection("mdm").doc(iso).onSnapshot(function (doc) {
+          var d = doc.exists ? doc.data() : null;
+          $("dash-mdm-count").textContent = !d ? "0" : (d.closed ? "बंद" : String(d.children || 0));
+        }, fail);
+      });
+    });
+  </script>
 
   <script>
     (function () {
