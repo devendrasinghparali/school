@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#14213d" />
+  <title>GMS HARIPURA 1 TO 8 | विद्यार्थी डेटा साफ़ करें</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script defer src="firebase-config.js"></script>
+
+  <style>
+    :root {
+      --ink: #14213d; --ink-soft: #3d4a63; --muted: #6b7690;
+      --teal: #0f766e; --saffron: #e8890c; --green: #16794a; --red: #b42318;
+      --bg: #eef1f6; --card: #fff; --line: #dde3ee; --tint: #f5f7fb; --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: "Mukta", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--ink); min-height: 100vh; line-height: 1.5; font-size: 16px;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .hidden { display: none !important; }
+    :focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+
+    .topbar { background: var(--ink); color: #fff; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 0; border-bottom: 4px solid var(--saffron); }
+    .topbar-inner { max-width: 900px; margin: 0 auto; }
+    .brand { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; }
+    .brand-mark { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--saffron); color: var(--ink); display: grid; place-items: center; font-weight: 800; font-size: 1.2rem; }
+    .school-tag { display: block; font-size: .8rem; font-weight: 600; color: #b9c4dc; }
+    .topbar h1 { font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
+    .header-actions { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 14px; scrollbar-width: none; }
+    .header-actions::-webkit-scrollbar { display: none; }
+    .header-actions .btn { flex: none; background: rgba(255,255,255,.14); color: #fff; }
+    .header-actions .btn-logout { background: transparent; color: #ffb4ad; border: 1.5px solid rgba(255,180,173,.5); }
+
+    .container { max-width: 900px; margin: 16px auto 32px; padding: 0 14px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border-radius: var(--radius); padding: 16px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20,33,61,.04); }
+    .card h2 { font-size: 1.15rem; margin-bottom: 4px; }
+    .hint { font-size: .92rem; color: var(--muted); }
+    .card.danger { border: 2px solid #f1b5ae; background: #fffafa; }
+    .card.danger h2 { color: var(--red); }
+
+    .chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
+    @media (min-width: 700px) { .chips { grid-template-columns: repeat(4, 1fr); } }
+    .chip { background: var(--tint); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+    .chip small { display: block; font-size: .8rem; color: var(--muted); font-weight: 600; }
+    .chip b { font-size: 1.5rem; font-weight: 800; }
+    .chip.warn b { color: #b45309; } .chip.bad b { color: var(--red); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; border: none; border-radius: 10px;
+      padding: 10px 14px; min-height: 46px; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-sm { min-height: 40px; padding: 7px 14px; font-size: .92rem; border-radius: 999px; }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-light { background: #e9edf5; color: var(--ink); }
+    .btn-warn { background: #fdebd0; color: #8a4b00; }
+    .btn-red { background: var(--red); color: #fff; }
+    .full { width: 100%; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+    label.check { display: flex; align-items: flex-start; gap: 10px; font-weight: 600; margin-top: 12px; cursor: pointer; }
+    label.check input { width: 22px; height: 22px; accent-color: var(--red); flex: none; margin-top: 2px; }
+    input.type { width: 100%; min-height: 48px; padding: 10px 12px; border: 2px solid #e3a59e; border-radius: 10px; font: inherit; font-size: 1.15rem; font-weight: 700; text-align: center; margin-top: 8px; }
+    input.type:focus { outline: 3px solid rgba(180,35,24,.2); outline-offset: 0; border-color: var(--red); }
+    label.lbl { display: block; font-weight: 700; margin-top: 14px; color: var(--ink-soft); }
+
+    .preview { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; max-height: 220px; overflow: auto; background: #fff; }
+    .preview div { padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: .92rem; overflow-wrap: anywhere; }
+    .preview div:last-child { border-bottom: none; }
+    .preview b { font-weight: 800; }
+
+    .progress { height: 10px; background: #dbe2ef; border-radius: 999px; overflow: hidden; margin-top: 12px; }
+    .progress i { display: block; height: 100%; width: 0; background: var(--red); transition: width .25s; }
+    .progress.green i { background: var(--green); }
+
+    .msg { margin-top: 12px; border-radius: 10px; padding: 9px 12px; font-size: .95rem; font-weight: 600; background: var(--tint); color: var(--ink-soft); }
+    .msg:empty { display: none; }
+    .msg.ok { background: #dcf5e7; color: #0f5f38; }
+    .msg.err { background: #fde4e1; color: #9a1c12; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🗑</div>
+        <div>
+          <span class="school-tag">GMS HARIPURA 1 TO 8</span>
+          <h1>विद्यार्थी डेटा साफ़ करें</h1>
+        </div>
+      </div>
+      <nav class="header-actions" aria-label="मुख्य मेनू">
+        <a href="home.html" class="btn btn-sm">होम</a>
+        <a href="students.html" class="btn btn-sm">विद्यार्थी सूची</a>
+        <a href="import-students.html" class="btn btn-sm">डेटा अपलोड (CSV)</a>
+        <button type="button" id="logout-btn" class="btn btn-logout btn-sm">लॉगआउट</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- स्थिति -->
+    <section class="card">
+      <h2>अभी का डेटा</h2>
+      <p class="hint">Firebase में जो विद्यार्थी सेव हैं उनकी जाँच।</p>
+      <div class="chips">
+        <div class="chip"><small>कुल विद्यार्थी</small><b id="c-total">…</b></div>
+        <div class="chip warn"><small>डुप्लीकेट समूह</small><b id="c-groups">…</b></div>
+        <div class="chip bad"><small>फालतू एंट्री (हटेंगी)</small><b id="c-extra">…</b></div>
+        <div class="chip"><small>बिना चेहरे वाले</small><b id="c-noface">…</b></div>
+      </div>
+      <button type="button" id="reload-btn" class="btn btn-light btn-sm">🔄 फिर से जाँचें</button>
+      <p id="load-msg" class="msg" role="status"></p>
+    </section>
+
+    <!-- सिर्फ़ डुप्लीकेट -->
+    <section class="card">
+      <h2>विकल्प 1: सिर्फ़ डुप्लीकेट हटाएँ (सुझाया गया)</h2>
+      <p class="hint">हर विद्यार्थी की सिर्फ़ एक एंट्री रहेगी, जिसमें चेहरा/फोटो हो वही रखी जाएगी। हटने वाली एंट्री की बची हुई जानकारी रखी गई एंट्री में जुड़ जाएगी और पुरानी उपस्थिति भी सही कर दी जाएगी। चेहरे और फोटो सुरक्षित रहेंगे।</p>
+      <div id="dup-preview" class="preview hidden"></div>
+      <button type="button" id="dedupe-btn" class="btn btn-warn full" style="margin-top:12px" disabled>डुप्लीकेट हटाएँ</button>
+      <div id="dd-prog" class="progress green hidden"><i id="dd-bar"></i></div>
+      <p id="dd-msg" class="msg" role="status"></p>
+    </section>
+
+    <!-- सब हटाएँ -->
+    <section class="card danger">
+      <h2>विकल्प 2: सभी विद्यार्थी हटाएँ</h2>
+      <p class="hint" style="color:#7a1f16">⚠ इससे <b>सभी विद्यार्थियों की जानकारी, फोटो और चेहरे का डेटा</b> Firebase से हमेशा के लिए हट जाएगा। यह वापस नहीं आएगा। हटाने के बाद CSV दोबारा अपलोड करना होगा और सभी बच्चों के चेहरे फिर से जोड़ने होंगे।</p>
+
+      <div class="row">
+        <button type="button" id="backup-btn" class="btn btn-light">⬇ पहले बैकअप डाउनलोड करें (CSV)</button>
+      </div>
+      <p class="hint" style="margin-top:6px">बैकअप फाइल सीधे "डेटा अपलोड (CSV)" पेज में वापस डाली जा सकती है। चेहरे का डेटा इसमें नहीं होता।</p>
+
+      <label class="check"><input type="checkbox" id="clear-att" checked /> पुरानी उपस्थिति में दर्ज बच्चों की गिनती भी साफ़ करें (सुझाव: चुनें, वरना होम पर पुरानी गिनती दिखती रहेगी। रसोइयों की उपस्थिति नहीं छुई जाएगी।)</label>
+      <label class="check"><input type="checkbox" id="understand" /> मैं समझता/समझती हूँ कि यह काम वापस नहीं हो सकता।</label>
+
+      <label class="lbl" for="typed">पक्का करने के लिए ऊपर दिखे कुल विद्यार्थियों की संख्या (<span id="n-hint">?</span>) लिखें:</label>
+      <input class="type" id="typed" type="text" inputmode="numeric" autocomplete="off" placeholder="संख्या लिखें" />
+
+      <button type="button" id="wipe-btn" class="btn btn-red full" style="margin-top:14px" disabled>🗑 सभी विद्यार्थी हमेशा के लिए हटाएँ</button>
+      <div id="wp-prog" class="progress hidden"><i id="wp-bar"></i></div>
+      <p id="wp-msg" class="msg" role="status"></p>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const norm = (v) => String(v || "").replace(/\s+/g, " ").trim().toLowerCase();
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    function say(id, text, type) { const el = $(id); el.textContent = text || ""; el.className = "msg" + (type ? " " + type : ""); }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      $("logout-btn").addEventListener("click", async () => { await auth.signOut(); window.location.href = "index.html"; });
+      auth.onAuthStateChanged((user) => {
+        if (!user) { window.location.href = "index.html"; return; }
+        start();
+      });
+    });
+
+    function start() {
+      let students = [];
+      let groups = [];
+      let busy = false;
+
+      const INFO = ["srNo", "rollNo", "name", "fatherName", "motherName", "class", "admNo", "samagraId", "dob", "gender", "category", "aadhar", "mobile", "ifsc", "accountNo", "accountHolder"];
+      const hasFace = (s) => Array.isArray(s.descriptor) && s.descriptor.length > 0;
+      const errMsg = (err) => err && err.code === "permission-denied"
+        ? "Firebase की अनुमति (Rules) नहीं है। Firestore Rules में 'students' पर हटाने/लिखने की अनुमति जाँचें।"
+        : "कुछ गड़बड़ हुई, इंटरनेट जाँचकर दोबारा कोशिश करें।";
+
+      async function load() {
+        say("load-msg", "डेटा लोड हो रहा है...");
+        try {
+          const snap = await db.collection("students").get();
+          students = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          findGroups();
+          paint();
+          say("load-msg", "");
+        } catch (err) {
+          console.error(err);
+          say("load-msg", errMsg(err), "err");
+        }
+      }
+
+      // ---- डुप्लीकेट समूह (Adm No. या नाम+पिता+कक्षा एक जैसे) ----
+      function findGroups() {
+        const parent = {};
+        const find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+        const union = (a, b) => { parent[find(a)] = find(b); };
+        students.forEach((s) => { parent[s.id] = s.id; });
+        const index = (keyFn) => {
+          const m = new Map();
+          students.forEach((s) => { const k = keyFn(s); if (!k) return; if (m.has(k)) union(m.get(k), s.id); else m.set(k, s.id); });
+        };
+        index((s) => (norm(s.admNo) ? "a:" + norm(s.admNo) : ""));
+        index((s) => (norm(s.name) ? `n:${norm(s.name)}|${norm(s.fatherName)}|${s.class}` : ""));
+        const comp = new Map();
+        students.forEach((s) => { const r = find(s.id); if (!comp.has(r)) comp.set(r, []); comp.get(r).push(s); });
+        groups = [...comp.values()].filter((g) => g.length > 1);
+      }
+
+      const score = (s) => (hasFace(s) ? 4 : 0) + (s.photo ? 2 : 0) + INFO.filter((k) => s[k] !== undefined && s[k] !== "" && s[k] !== null).length / 100;
+
+      function paint() {
+        const extra = groups.reduce((a, g) => a + g.length - 1, 0);
+        $("c-total").textContent = students.length;
+        $("c-groups").textContent = groups.length;
+        $("c-extra").textContent = extra;
+        $("c-noface").textContent = students.filter((s) => !hasFace(s)).length;
+        $("n-hint").textContent = students.length;
+
+        const pv = $("dup-preview");
+        pv.classList.toggle("hidden", !groups.length);
+        pv.innerHTML = groups.slice(0, 40).map((g) => `<div><b>${esc(g[0].name)}</b> (कक्षा ${esc(g[0].class || "-")}) — ${g.length} बार</div>`).join("") +
+          (groups.length > 40 ? `<div>... और ${groups.length - 40} समूह</div>` : "");
+        $("dedupe-btn").disabled = busy || !groups.length;
+        $("dedupe-btn").textContent = groups.length ? `${extra} डुप्लीकेट एंट्री हटाएँ` : "कोई डुप्लीकेट नहीं मिला";
+        checkWipe();
+      }
+
+      // ---- सिर्फ़ डुप्लीकेट हटाना ----
+      $("dedupe-btn").addEventListener("click", async () => {
+        if (busy || !groups.length) return;
+        const extra = groups.reduce((a, g) => a + g.length - 1, 0);
+        if (!confirm(`${groups.length} विद्यार्थियों की ${extra} फालतू एंट्री हटाई जाएँगी। हर विद्यार्थी की एक एंट्री रहेगी।\n\nआगे बढ़ें?`)) return;
+        busy = true; paint();
+        $("dd-prog").classList.remove("hidden");
+        say("dd-msg", "काम चल रहा है, पेज बंद न करें...");
+        try {
+          const remap = {};        // हटाई गई id -> रखी गई id
+          const updates = [];      // रखी गई एंट्री में जुड़ने वाली जानकारी
+          const removeIds = [];
+          groups.forEach((g) => {
+            const sorted = [...g].sort((a, b) => score(b) - score(a));
+            const keep = sorted[0], merge = {};
+            sorted.slice(1).forEach((r) => {
+              removeIds.push(r.id);
+              remap[r.id] = keep.id;
+              INFO.forEach((k) => {
+                const kv = keep[k], rv = r[k];
+                const empty = (v) => v === undefined || v === null || v === "";
+                if (empty(kv) && !empty(rv) && merge[k] === undefined) merge[k] = rv;
+              });
+              if (!keep.photo && r.photo && merge.photo === undefined) merge.photo = r.photo;
+            });
+            if (Object.keys(merge).length) updates.push({ id: keep.id, data: merge });
+          });
+
+          // 1) जानकारी मिलाना
+          for (let i = 0; i < updates.length; i += 400) {
+            const b = db.batch();
+            updates.slice(i, i + 400).forEach((u) => b.update(db.collection("students").doc(u.id), u.data));
+            await b.commit();
+          }
+          $("dd-bar").style.width = "25%";
+
+          // 2) पुरानी उपस्थिति में id ठीक करना
+          const attSnap = await db.collection("attendance").get();
+          const fixes = [];
+          attSnap.docs.forEach((doc) => {
+            const arr = doc.data().students || [];
+            if (arr.some((id) => remap[id])) fixes.push({ ref: doc.ref, arr: [...new Set(arr.map((id) => remap[id] || id))] });
+          });
+          for (let i = 0; i < fixes.length; i += 400) {
+            const b = db.batch();
+            fixes.slice(i, i + 400).forEach((f) => b.update(f.ref, { students: f.arr }));
+            await b.commit();
+          }
+          $("dd-bar").style.width = "60%";
+
+          // 3) फालतू एंट्री हटाना
+          for (let i = 0; i < removeIds.length; i += 400) {
+            const b = db.batch();
+            removeIds.slice(i, i + 400).forEach((id) => b.delete(db.collection("students").doc(id)));
+            await b.commit();
+            $("dd-bar").style.width = Math.round(60 + (40 * Math.min(i + 400, removeIds.length)) / removeIds.length) + "%";
+          }
+          say("dd-msg", `✔ ${removeIds.length} डुप्लीकेट एंट्री हटा दी गईं।`, "ok");
+          await load();
+        } catch (err) {
+          console.error(err);
+          say("dd-msg", errMsg(err) + " (काम बीच में रुका हो सकता है, 'फिर से जाँचें' दबाकर दोबारा कोशिश करें।)", "err");
+        } finally { busy = false; paint(); }
+      });
+
+      // ---- बैकअप (CSV, अपलोड पेज के क्रम में) ----
+      $("backup-btn").addEventListener("click", () => {
+        if (!students.length) { say("wp-msg", "बैकअप के लिए कोई विद्यार्थी नहीं है।", "err"); return; }
+        const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const dmy = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v).split("-").reverse().join("/") : (v ?? ""));
+        const head = ["sr", "claas sr", "विद्यार्थी का नाम", "पिता का नाम", "Mother Name", "Class", "Adm No.", "Samagra Id", "D.O.B.", "Gender", "Category", "Aadhar number", "mobile number", "IFSC code", "खाता नंबर", "खाताधारक का नाम"];
+        const sorted = [...students].sort((a, b) => Number(a.class) - Number(b.class) || Number(a.rollNo || 0) - Number(b.rollNo || 0));
+        const rows = sorted.map((s) => INFO.map((k) => (k === "dob" ? dmy(s[k]) : s[k])));
+        const blob = new Blob(["\uFEFF" + [head, ...rows].map((r) => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        const d = new Date();
+        a.href = URL.createObjectURL(blob);
+        a.download = `students-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.csv`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+        say("wp-msg", `${students.length} विद्यार्थियों का बैकअप डाउनलोड हो गया।`, "ok");
+      });
+
+      // ---- सब हटाना ----
+      function checkWipe() {
+        const ok = !busy && students.length > 0 && $("understand").checked && $("typed").value.trim() === String(students.length);
+        $("wipe-btn").disabled = !ok;
+      }
+      $("understand").addEventListener("change", checkWipe);
+      $("typed").addEventListener("input", checkWipe);
+
+      $("wipe-btn").addEventListener("click", async () => {
+        if (busy || !students.length) return;
+        const n = students.length;
+        if (!confirm(`आख़िरी चेतावनी!\n\n${n} विद्यार्थियों की पूरी जानकारी, फोटो और चेहरे का डेटा हमेशा के लिए हटा दिया जाएगा।\n\nक्या आप पक्का हटाना चाहते हैं?`)) return;
+        busy = true; paint();
+        $("wp-prog").classList.remove("hidden");
+        $("wp-bar").style.width = "0%";
+        say("wp-msg", "हटाया जा रहा है, पेज बंद न करें...");
+        try {
+          const ids = students.map((s) => s.id);
+          const clearAtt = $("clear-att").checked;
+          let attDocs = [];
+          if (clearAtt) {
+            const attSnap = await db.collection("attendance").get();
+            attDocs = attSnap.docs.filter((d) => (d.data().students || []).length > 0);
+          }
+          const total = ids.length + attDocs.length;
+          let done = 0;
+          for (let i = 0; i < ids.length; i += 400) {
+            const b = db.batch();
+            ids.slice(i, i + 400).forEach((id) => b.delete(db.collection("students").doc(id)));
+            await b.commit();
+            done += Math.min(400, ids.length - i);
+            $("wp-bar").style.width = Math.round((done / total) * 100) + "%";
+          }
+          for (let i = 0; i < attDocs.length; i += 400) {
+            const b = db.batch();
+            attDocs.slice(i, i + 400).forEach((d) => b.update(d.ref, { students: [] }));
+            await b.commit();
+            done += Math.min(400, attDocs.length - i);
+            $("wp-bar").style.width = Math.round((done / total) * 100) + "%";
+          }
+          $("typed").value = ""; $("understand").checked = false;
+          say("wp-msg", `✔ ${n} विद्यार्थी हटा दिए गए।${clearAtt ? ` ${attDocs.length} दिनों की उपस्थिति की गिनती भी साफ़ हुई।` : ""} अब "डेटा अपलोड (CSV)" से सही फाइल एक बार अपलोड करें।`, "ok");
+          await load();
+        } catch (err) {
+          console.error(err);
+          say("wp-msg", errMsg(err) + " (कुछ एंट्री हट चुकी हो सकती हैं, 'फिर से जाँचें' दबाएँ।)", "err");
+          await load();
+        } finally { busy = false; paint(); }
+      });
+
+      $("reload-btn").addEventListener("click", load);
+      load();
+    }
+  </script>
+</body>
+</html>
