@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>पोरवाल समाज सुवासरा - अद्यतन निर्वाचन मंडल</title>
+    <style>
+        :root {
+            --primary-blue: #003366;
+            --accent-red: #c00000;
+            --bg-cream: #fffdf5;
+            --header-yellow: #ffeb3b;
+            --border-color: #cccccc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 15px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: var(--bg-cream);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border: 2px solid var(--primary-blue);
+        }
+
+        /* Header Styling */
+        .header {
+            text-align: center;
+            border-bottom: 2px solid var(--primary-blue);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .slogan {
+            background-color: var(--header-yellow);
+            color: var(--accent-red);
+            display: inline-block;
+            padding: 4px 15px;
+            font-weight: bold;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .header h1 {
+            color: var(--primary-blue);
+            margin: 5px 0;
+            font-size: 26px;
+        }
+
+        .sub-banner {
+            background-color: var(--accent-red);
+            color: white;
+            display: inline-block;
+            padding: 6px 25px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        /* Section Styling */
+        .section-title {
+            background-color: var(--accent-red);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: bold;
+            margin: 25px 0 15px 0;
+            display: inline-block;
+        }
+
+        .grid-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #1a1a1a;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        input[type="tel"],
+        select,
+        textarea {
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            font-size: 14px;
+            background: white;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 4px rgba(0, 51, 102, 0.2);
+        }
+
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding-top: 5px;
+        }
+
+        .radio-group label {
+            font-weight: normal;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        /* Table Styling for Members */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #999;
+            padding: 8px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            background-color: #d9e2ec;
+            color: var(--primary-blue);
+            text-align: center;
+        }
+
+        td input, td select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 6px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .btn-add {
+            background-color: #28a745;
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .btn-remove {
+            background-color: #dc3545;
+            color: white;
+            padding: 5px 10px;
+        }
+
+        .btn-submit {
+            background-color: var(--primary-blue);
+            color: white;
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+
+        .btn-submit:hover {
+            background-color: #002244;
+        }
+
+        .notice-box {
+            background-color: var(--header-yellow);
+            border: 1px solid #d4b106;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 20px;
+            color: #000;
+        }
+
+        .declaration {
+            background: #eef2f7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div class="slogan">॥ हमारा समाज, संगठित समाज ॥</div>
+        <h1>पोरवाल समाज सुवासरा, जिला-मंदसौर (म.प्र.)</h1>
+        <div class="sub-banner">अद्यतन निर्वाचन मंडल</div>
+    </div>
+
+    <form id="samajSurveyForm">
+        <!-- Top Meta Info -->
+        <div class="grid-row">
+            <div class="form-group">
+                <label>वार्ड/क्षेत्र क्र.: *</label>
+                <input type="text" id="wardNo" required placeholder="वार्ड क्रमांक दर्ज करें">
+            </div>
+            <div class="form-group">
+                <label>प्रपत्र क्र.:</label>
+                <input type="text" id="formNo" placeholder="प्रपत्र क्रमांक">
+            </div>
+            <div class="form-group">
+                <label>सर्वेक्षण दिनांक: *</label>
+                <input type="date" id="surveyDate" required>
+            </div>
+        </div>
+
+        <!-- Section 1 -->
+        <div class="section-title">1. परिवार के मुखिया का विवरण</div>
+        <div class="grid-row">
+            <div class="form-group">
+                <label>1. मुखिया का पूरा नाम: *</label>
+                <input type="text" id="headName" required placeholder="पूरा नाम लिखें">
+            </div>
+            <div class="form-group">
+                <label>2. पिता/पति का नाम: *</label>
+                <input type="text" id="fatherHusbandName" required placeholder="पिता या पति का नाम">
+            </div>
+            <div class="form-group">
+                <label>3. जन्मतिथि:</label>
+                <input type="date" id="headDob" onchange="calculateAge()">
+            </div>
+            <div class="form-group">
+                <label>आयु (वर्ष):</label>
+                <input type="number" id="headAge" placeholder="आयु">
+            </div>
+        </div>
+
+        <div class="grid-row">
+            <div class="form-group">
+                <label>4. गोत्र: *</label>
+                <input type="text" id="gotra" required placeholder="गोत्र लिखें">
+            </div>
+            <div class="form-group">
+                <label>5. व्यवसाय:</label>
+                <input type="text" id="headOccupation" placeholder="व्यवसाय/कार्य">
+            </div>
+            <div class="form-group">
+                <label>8. मोबाइल/व्हाट्सएप नंबर: *</label>
+                <input type="tel" id="mobileNumber" pattern="[0-9]{10}" required placeholder="10 अंकों का मोबाइल नंबर">
+            </div>
+        </div>
+
+        <div class="grid-row">
+            <div class="form-group">
+                <label>6. स्थायी पता: *</label>
+                <textarea id="permanentAddress" rows="2" required placeholder="स्थायी पता लिखें"></textarea>
+            </div>
+            <div class="form-group">
+                <label>7. वर्तमान निवास/पता:</label>
+                <textarea id="currentAddress" rows="2" placeholder="यदि स्थायी पते से अलग हो तो लिखें"></textarea>
+            </div>
+        </div>
+
+        <div class="grid-row">
+            <div class="form-group">
+                <label>9. आवास का प्रकार:</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="houseType" value="स्वयं का पक्का मकान"> स्वयं का पक्का मकान</label>
+                    <label><input type="radio" name="houseType" value="स्वयं का अन्य मकान"> स्वयं का अन्य मकान</label>
+                    <label><input type="radio" name="houseType" value="किराये का मकान"> किराये का मकान</label>
+                    <label><input type="radio" name="houseType" value="अन्य"> अन्य</label>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>10. परिवार का प्रकार:</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="familyType" value="संयुक्त"> संयुक्त</label>
+                    <label><input type="radio" name="familyType" value="एकल"> एकल</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2 -->
+        <div class="section-title">2. परिवार के सदस्यों का विवरण (मुखिया को छोड़कर या सहित)</div>
+        <div class="table-responsive">
+            <table id="membersTable">
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">क्र.</th>
+                        <th>सदस्य का पूरा नाम</th>
+                        <th>मुखिया से संबंध</th>
+                        <th>पुरुष/महिला</th>
+                        <th>जन्मतिथि / आयु</th>
+                        <th>शैक्षणिक योग्यता</th>
+                        <th>विवाहित/अविवाहित</th>
+                        <th>व्यवसाय/कार्य</th>
+                        <th>हटाएं</th>
+                    </tr>
+                </thead>
+                <tbody id="membersBody">
+                    <!-- Rows will be added dynamically -->
+                </tbody>
+            </table>
+        </div>
+        <button type="button" class="btn btn-add" onclick="addMemberRow()">+ नया सदस्य जोड़ें</button>
+
+        <div class="grid-row">
+            <div class="form-group">
+                <label>परिवार में कुल सदस्य:</label>
+                <input type="number" id="totalMembers" placeholder="कुल संख्या">
+            </div>
+            <div class="form-group">
+                <label>पुरुष:</label>
+                <input type="number" id="totalMale" placeholder="पुरुष संख्या">
+            </div>
+            <div class="form-group">
+                <label>महिला:</label>
+                <input type="number" id="totalFemale" placeholder="महिला संख्या">
+            </div>
+        </div>
+
+        <!-- Section 3 -->
+        <div class="section-title">3. सुवासरा से बाहर निवासरत परिवार के सदस्य</div>
+        <div class="grid-row">
+            <div class="form-group">
+                <label>सदस्य का नाम:</label>
+                <input type="text" id="outsideMemberName" placeholder="नाम">
+            </div>
+            <div class="form-group">
+                <label>शहर/देश:</label>
+                <input type="text" id="outsideCityCountry" placeholder="शहर या देश का नाम">
+            </div>
+            <div class="form-group">
+                <label>निवास का कारण:</label>
+                <select id="outsideReason">
+                    <option value="">-- चुनें --</option>
+                    <option value="शिक्षा">शिक्षा</option>
+                    <option value="नौकरी">नौकरी</option>
+                    <option value="व्यापार">व्यापार</option>
+                    <option value="अन्य">अन्य</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>संपर्क नंबर:</label>
+                <input type="tel" id="outsideContact" placeholder="मोबाइल नंबर">
+            </div>
+        </div>
+
+        <!-- Section 4 -->
+        <div class="section-title">4. सामाजिक एवं अन्य महत्वपूर्ण जानकारी</div>
+        <div class="grid-row">
+            <div class="form-group">
+                <label>1. क्या परिवार का कोई सदस्य समाज के पद/सामाजिक सेवा में सक्रिय है?</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="socialActive" value="हाँ"> हाँ</label>
+                    <label><input type="radio" name="socialActive" value="नहीं"> नहीं</label>
+                </div>
+                <input type="text" id="socialActiveDetails" placeholder="यदि हाँ, तो विवरण लिखें" style="margin-top: 8px;">
+            </div>
+
+            <div class="form-group">
+                <label>2. क्या परिवार का कोई सदस्य सुवासरा के अतिरिक्त किसी अन्य स्थान की मतदाता सूची में दर्ज है?</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="otherVoterList" value="हाँ"> हाँ</label>
+                    <label><input type="radio" name="otherVoterList" value="नहीं"> नहीं</label>
+                </div>
+                <input type="text" id="otherVoterLocation" placeholder="यदि हाँ, तो स्थान का नाम लिखें" style="margin-top: 8px;">
+            </div>
+        </div>
+
+        <div class="grid-row">
+            <div class="form-group">
+                <label>3. अन्य स्थानों पर दर्ज परिवार के मतदाताओं की संख्या (पुरुष):</label>
+                <input type="number" id="otherVoterMale" placeholder="पुरुष मतदाता संख्या">
+            </div>
+            <div class="form-group">
+                <label>अन्य स्थानों पर दर्ज परिवार के मतदाताओं की संख्या (महिला):</label>
+                <input type="number" id="otherVoterFemale" placeholder="महिला मतदाता संख्या">
+            </div>
+        </div>
+
+        <div class="grid-row">
+            <div class="form-group">
+                <label>4. क्या परिवार के किसी सदस्य को विशेष सहायता/सुविधा की आवश्यकता है? (वैकल्पिक)</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="specialHelp" value="हाँ"> हाँ</label>
+                    <label><input type="radio" name="specialHelp" value="नहीं"> नहीं</label>
+                </div>
+                <input type="text" id="specialHelpDetails" placeholder="यदि हाँ, तो विवरण लिखें" style="margin-top: 8px;">
+            </div>
+            <div class="form-group">
+                <label>5. समाजहित में सुझाव:</label>
+                <textarea id="suggestions" rows="2" placeholder="अपने सुझाव यहाँ लिखें"></textarea>
+            </div>
+        </div>
+
+        <!-- Section 5 -->
+        <div class="section-title">5. घोषणा एवं सर्वेक्षक विवरण</div>
+        <div class="declaration">
+            <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer;">
+                <input type="checkbox" id="declarationCheck" required style="margin-top: 4px;">
+                <span>मैं प्रमाणित करता/करती हूँ कि इस प्रपत्र में दी गई जानकारी मेरी जानकारी एवं विश्वास के अनुसार सत्य है।</span>
+            </label>
+
+            <div class="grid-row" style="margin-top: 15px;">
+                <div class="form-group">
+                    <label>मुखिया का नाम (डिजिटल सहमति हेतु):</label>
+                    <input type="text" id="headConsentName" placeholder="मुखिया का नाम">
+                </div>
+                <div class="form-group">
+                    <label>सर्वेक्षक/स्वयंसेवक का नाम:</label>
+                    <input type="text" id="surveyorName" placeholder="सर्वेक्षक का नाम">
+                </div>
+                <div class="form-group">
+                    <label>सर्वेक्षक मोबाइल नंबर:</label>
+                    <input type="tel" id="surveyorMobile" placeholder="सर्वेक्षक मोबाइल">
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-submit">जानकारी सबमिट करें (Save Data)</button>
+
+        <div class="notice-box">
+            सूचना: यह जानकारी केवल समाज की जनगणना एवं सामाजिक सर्वेक्षण के उद्देश्य से एकत्रित की जा रही है। इसे गोपनीय रखा जाएगा। कृपया सही एवं पूर्ण जानकारी भरें।
+        </div>
+    </form>
+</div>
+
+<script>
+    // 1. Auto-set today's date
+    document.getElementById('surveyDate').valueAsDate = new Date();
+
+    // 2. Auto calculate Age from DOB
+    function calculateAge() {
+        const dob = document.getElementById('headDob').value;
+        if (dob) {
+            const birthDate = new Date(dob);
+            const difference = Date.now() - birthDate.getTime();
+            const ageDate = new Date(difference);
+            const calculatedAge = Math.abs(ageDate.getUTCFullYear() - 1970);
+            document.getElementById('headAge').value = calculatedAge;
+        }
+    }
+
+    // 3. Dynamic Table Rows for Family Members
+    let memberCount = 0;
+
+    function addMemberRow() {
+        memberCount++;
+        const tbody = document.getElementById('membersBody');
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td style="text-align:center;" class="row-index">${memberCount}</td>
+            <td><input type="text" name="m_name[]" placeholder="पूरा नाम" required></td>
+            <td><input type="text" name="m_relation[]" placeholder="संबंध"></td>
+            <td>
+                <select name="m_gender[]">
+                    <option value="पुरुष">पुरुष</option>
+                    <option value="महिला">महिला</option>
+                    <option value="अन्य">अन्य</option>
+                </select>
+            </td>
+            <td><input type="text" name="m_dob_age[]" placeholder="DD/MM/YYYY या आयु"></td>
+            <td><input type="text" name="m_education[]" placeholder="योग्यता"></td>
+            <td>
+                <select name="m_marital[]">
+                    <option value="विवाहित">विवाहित</option>
+                    <option value="अविवाहित">अविवाहित</option>
+                    <option value="अन्य">अन्य</option>
+                </select>
+            </td>
+            <td><input type="text" name="m_occupation[]" placeholder="व्यवसाय"></td>
+            <td style="text-align:center;"><button type="button" class="btn btn-remove" onclick="removeRow(this)">X</button></td>
+        `;
+        tbody.appendChild(row);
+    }
+
+    function removeRow(btn) {
+        const row = btn.parentNode.parentNode;
+        row.parentNode.removeChild(row);
+        updateRowNumbers();
+    }
+
+    function updateRowNumbers() {
+        const rows = document.querySelectorAll('#membersBody tr');
+        memberCount = rows.length;
+        rows.forEach((row, index) => {
+            row.querySelector('.row-index').innerText = index + 1;
+        });
+    }
+
+    // Add 1 default row on load
+    window.onload = function() {
+        addMemberRow();
+    };
+
+    // 4. Form Submit Handler (Ready for Firebase Integration)
+    document.getElementById('samajSurveyForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // Collect all family members from table
+        const members = [];
+        const rows = document.querySelectorAll('#membersBody tr');
+        rows.forEach(row => {
+            members.push({
+                name: row.querySelector('input[name="m_name[]"]').value,
+                relation: row.querySelector('input[name="m_relation[]"]').value,
+                gender: row.querySelector('select[name="m_gender[]"]').value,
+                dobOrAge: row.querySelector('input[name="m_dob_age[]"]').value,
+                education: row.querySelector('input[name="m_education[]"]').value,
+                maritalStatus: row.querySelector('select[name="m_marital[]"]').value,
+                occupation: row.querySelector('input[name="m_occupation[]"]').value
+            });
+        });
+
+        // Helper for radio buttons
+        const getRadioValue = (name) => {
+            const el = document.querySelector(
