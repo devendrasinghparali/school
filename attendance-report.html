@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#14213d" />
+  <title>GMS HARIPURA 1 TO 8 | ई-अटेंडेंस मासिक रिपोर्ट</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script defer src="firebase-config.js"></script>
+
+  <style>
+    :root {
+      --ink: #14213d; --ink-soft: #3d4a63; --muted: #6b7690;
+      --teal: #0f766e; --teal-dark: #0b5a54; --saffron: #e8890c; --green: #16794a; --red: #b42318;
+      --bg: #eef1f6; --card: #fff; --line: #dde3ee; --tint: #f5f7fb; --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: "Mukta", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--ink); min-height: 100vh; line-height: 1.5; font-size: 16px;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .hidden { display: none !important; }
+    :focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+
+    .topbar { background: var(--ink); color: #fff; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 0; border-bottom: 4px solid var(--saffron); }
+    .topbar-inner { max-width: 1100px; margin: 0 auto; }
+    .brand { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; }
+    .brand-mark { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--saffron); color: var(--ink); display: grid; place-items: center; font-size: 1.3rem; }
+    .school-tag { display: block; font-size: .8rem; font-weight: 600; color: #b9c4dc; }
+    .topbar h1 { font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
+    .header-actions { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 14px; scrollbar-width: none; }
+    .header-actions::-webkit-scrollbar { display: none; }
+    .header-actions .btn { flex: none; background: rgba(255,255,255,.14); color: #fff; }
+    .header-actions .btn-logout { background: transparent; color: #ffb4ad; border: 1.5px solid rgba(255,180,173,.5); }
+
+    .container { max-width: 1100px; margin: 16px auto 32px; padding: 0 14px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: var(--card); border-radius: var(--radius); padding: 16px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20,33,61,.04); }
+    .card h2 { font-size: 1.15rem; }
+    .hint { font-size: .92rem; color: var(--muted); margin-top: 2px; }
+
+    label { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 5px; color: var(--ink-soft); }
+    input, select { width: 100%; min-height: 46px; padding: 10px 12px; border: 1.5px solid #c8d1e2; border-radius: 10px; font: inherit; font-size: 1rem; background: #fff; color: var(--ink); }
+    input:focus, select:focus { border-color: var(--teal); outline: 3px solid rgba(15,118,110,.2); outline-offset: 0; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; border: none; border-radius: 10px;
+      padding: 10px 14px; min-height: 46px; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .5; cursor: not-allowed; }
+    .btn-sm { min-height: 40px; padding: 7px 14px; font-size: .92rem; border-radius: 999px; }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover { background: var(--teal-dark); }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-light { background: #e9edf5; color: var(--ink); }
+    .btn-amber { background: #fdebd0; color: #8a4b00; }
+    .btn-danger { background: #fde4e1; color: #9a1c12; }
+    .full { width: 100%; }
+
+    .msg { margin-top: 12px; border-radius: 10px; padding: 9px 12px; font-size: .95rem; font-weight: 600; background: var(--tint); color: var(--ink-soft); }
+    .msg:empty { display: none; }
+    .msg.ok { background: #dcf5e7; color: #0f5f38; }
+    .msg.err { background: #fde4e1; color: #9a1c12; }
+    .msg.warn { background: #fdf0dc; color: #8a4b00; }
+
+    .grid3 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .grid3 .btn { grid-column: 1 / -1; }
+    @media (min-width: 821px) { .grid3 { grid-template-columns: 200px 240px auto; align-items: end; } .grid3 .btn { grid-column: auto; } }
+    .check { display: flex; align-items: center; gap: 10px; font-weight: 600; margin: 12px 0 0; cursor: pointer; }
+    .check input { width: 22px; height: 22px; min-height: 0; accent-color: var(--teal); flex: none; }
+
+    /* सारांश */
+    .chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    @media (min-width: 700px) { .chips { grid-template-columns: repeat(4, 1fr); } }
+    .chip { background: var(--tint); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+    .chip small { display: block; font-size: .8rem; color: var(--muted); font-weight: 600; }
+    .chip b { font-size: 1.5rem; font-weight: 800; }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: .88rem; font-weight: 600; margin-bottom: 10px; color: var(--ink-soft); }
+    .legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 6px; vertical-align: -2px; }
+    .legend .lp::before { background: #dcf5e7; border: 1px solid #8fd2a9; }
+    .legend .la::before { background: #fde4e1; border: 1px solid #eaa59d; }
+    .legend .lh::before { background: #fdebd0; border: 1px solid #f0c27d; }
+    .legend .ln::before { background: #eef1f6; border: 1px solid #c8d1e2; }
+
+    /* रजिस्टर तालिका */
+    .reg-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 70vh; }
+    table.reg { border-collapse: separate; border-spacing: 0; font-size: .82rem; background: #fff; min-width: 100%; }
+    .reg th, .reg td { padding: 5px 6px; text-align: center; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); white-space: nowrap; }
+    .reg th { background: var(--ink); color: #fff; position: sticky; top: 0; z-index: 2; font-weight: 700; }
+    .reg th small { display: block; font-weight: 600; font-size: .68rem; opacity: .8; }
+    .reg th.hol { background: #b45309; }
+    .reg td.nm, .reg th.nm { position: sticky; left: 0; text-align: left; min-width: 150px; max-width: 190px; overflow: hidden; text-overflow: ellipsis; font-weight: 700; z-index: 1; background: #fff; }
+    .reg th.nm { background: var(--ink); z-index: 3; }
+    .reg td.c-p { background: #dcf5e7; color: #0f5f38; font-weight: 700; }
+    .reg td.c-a { background: #fde4e1; color: #9a1c12; font-weight: 700; }
+    .reg td.c-h { background: #fdebd0; color: #8a4b00; font-weight: 700; }
+    .reg td.c-n { background: #f5f7fb; color: #98a3ba; }
+    .reg td.tot { font-weight: 800; background: #f1f4fa; }
+
+    /* अवकाश */
+    .hol-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+    @media (min-width: 700px) { .hol-grid { grid-template-columns: 200px 1fr auto; align-items: end; } }
+    .hlist { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .hitem { display: flex; align-items: center; gap: 10px; border: 1px solid #f0c27d; background: #fffaf0; border-radius: 12px; padding: 8px 12px; }
+    .hitem .info { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+    .hitem .info small { display: block; color: var(--muted); font-weight: 600; }
+    .empty { text-align: center; color: var(--muted); padding: 18px 10px; }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">📊</div>
+        <div>
+          <span class="school-tag">GMS HARIPURA 1 TO 8</span>
+          <h1>ई-अटेंडेंस मासिक रिपोर्ट</h1>
+        </div>
+      </div>
+      <nav class="header-actions" aria-label="मुख्य मेनू">
+        <a href="home.html" class="btn btn-sm">होम</a>
+        <a href="attendance.html" class="btn btn-sm">उपस्थिति</a>
+        <a href="students.html" class="btn btn-sm">विद्यार्थी</a>
+        <button type="button" id="logout-btn" class="btn btn-logout btn-sm">लॉगआउट</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- रिपोर्ट बनाना -->
+    <section class="card">
+      <h2>रिपोर्ट बनाएँ</h2>
+      <p class="hint">महीना और कक्षा चुनकर <b>🔍 रिपोर्ट बनाएँ</b> दबाएँ। तभी डेटा लोड होगा।</p>
+      <div class="grid3">
+        <div><label for="month">महीना</label><input type="month" id="month" /></div>
+        <div>
+          <label for="cls">कक्षा</label>
+          <select id="cls">
+            <option value="">कक्षा चुनें</option>
+            <option value="1">कक्षा 1</option><option value="2">कक्षा 2</option><option value="3">कक्षा 3</option><option value="4">कक्षा 4</option>
+            <option value="5">कक्षा 5</option><option value="6">कक्षा 6</option><option value="7">कक्षा 7</option><option value="8">कक्षा 8</option>
+            <option value="all">सभी कक्षाएँ (पूरा स्कूल)</option>
+          </select>
+        </div>
+        <button type="button" id="gen-btn" class="btn btn-primary">🔍 रिपोर्ट बनाएँ</button>
+      </div>
+      <label class="check"><input type="checkbox" id="sunday" checked /> रविवार को अवकाश मानें (जिस रविवार उपस्थिति ली गई हो वह कार्य दिवस गिना जाएगा)</label>
+      <p id="gen-msg" class="msg" role="status"></p>
+    </section>
+
+    <!-- नतीजा -->
+    <section id="result" class="card hidden">
+      <div class="chips">
+        <div class="chip"><small>विद्यार्थी</small><b id="s-stu">0</b></div>
+        <div class="chip"><small>कार्य दिवस</small><b id="s-work">0</b></div>
+        <div class="chip"><small>अवकाश के दिन</small><b id="s-hol">0</b></div>
+        <div class="chip"><small>औसत उपस्थिति</small><b id="s-avg">0%</b></div>
+      </div>
+      <div class="legend">
+        <span class="lp">P = उपस्थित</span><span class="la">A = अनुपस्थित</span><span class="lh">H = अवकाश</span><span class="ln">- = उस दिन उपस्थिति नहीं ली गई</span>
+      </div>
+      <div class="reg-wrap"><table class="reg" id="reg"></table></div>
+      <button type="button" id="dl-btn" class="btn btn-success full" style="margin-top:14px">⬇ Excel (CSV) डाउनलोड करें</button>
+      <p id="dl-msg" class="msg" role="status"></p>
+    </section>
+
+    <!-- अवकाश मार्क करना -->
+    <section class="card">
+      <h2>🏖 अवकाश मार्क करें</h2>
+      <p class="hint">जिस दिन विद्यालय बंद रहा हो वह तारीख चुनकर अवकाश मार्क करें। रिपोर्ट में उस दिन सबके आगे <b>H</b> दिखेगा।</p>
+      <div class="hol-grid">
+        <div><label for="h-date">तारीख</label><input type="date" id="h-date" /></div>
+        <div><label for="h-reason">कारण (वैकल्पिक)</label><input type="text" id="h-reason" placeholder="जैसे: दीपावली, स्थानीय अवकाश" autocomplete="off" /></div>
+        <button type="button" id="h-add" class="btn btn-amber">अवकाश मार्क करें</button>
+      </div>
+      <p id="h-msg" class="msg" role="status"></p>
+      <h2 style="font-size:1rem;margin-top:16px">चुने गए महीने के अवकाश <span id="h-count" class="hint"></span></h2>
+      <div id="hlist" class="hlist"><div class="empty">लोड हो रहा है...</div></div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const MONTHS = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+    const WD = ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"];
+    const WD_FULL = ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"];
+    const todayISO = () => {
+      const n = new Date();
+      return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+    };
+    const fmt = (iso) => iso.split("-").reverse().join("-");
+    const wdOf = (iso) => { const [y, m, d] = iso.split("-").map(Number); return new Date(y, m - 1, d).getDay(); };
+    function say(id, text, type) { const el = $(id); el.textContent = text || ""; el.className = "msg" + (type ? " " + type : ""); }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      $("logout-btn").addEventListener("click", async () => { await auth.signOut(); window.location.href = "index.html"; });
+      auth.onAuthStateChanged((user) => {
+        if (!user) { window.location.href = "index.html"; return; }
+        start(user);
+      });
+    });
+
+    function start(me) {
+      const today = todayISO();
+      $("month").value = today.slice(0, 7);
+      $("h-date").value = today;
+      try { $("sunday").checked = localStorage.getItem("rep-sunday") !== "off"; } catch (e) {}
+
+      let holidays = {};     // तारीख -> कारण (चुने गए महीने के)
+      let raw = null;        // {ym, cls, students, attByDate}
+      let report = null;     // बनी हुई रिपोर्ट
+
+      const errText = (err) => err && err.code === "permission-denied"
+        ? "Firebase की अनुमति (Rules) नहीं है। Firestore Rules में 'holidays', 'students', 'attendance' जाँचें।"
+        : "कुछ गड़बड़ हुई, इंटरनेट जाँचकर दोबारा कोशिश करें।";
+      const monthRange = (ym) => [ym + "-01", ym + "-31"];
+      const monthTitle = (ym) => { const [y, m] = ym.split("-").map(Number); return `${MONTHS[m - 1]} ${y}`; };
+
+      // ---------- अवकाश ----------
+      async function loadHolidays() {
+        const ym = $("month").value;
+        if (!ym) return;
+        try {
+          const [a, b] = monthRange(ym);
+          const snap = await db.collection("holidays")
+            .where(firebase.firestore.FieldPath.documentId(), ">=", a)
+            .where(firebase.firestore.FieldPath.documentId(), "<=", b).get();
+          holidays = {};
+          snap.docs.forEach((d) => { holidays[d.id] = (d.data().reason || "").trim(); });
+          renderHolidays();
+          if (raw && raw.ym === ym) build();
+        } catch (err) {
+          console.error(err);
+          $("hlist").innerHTML = `<div class="empty">${esc(errText(err))}</div>`;
+        }
+      }
+      function renderHolidays() {
+        const keys = Object.keys(holidays).sort();
+        $("h-count").textContent = keys.length ? `(${keys.length})` : "";
+        if (!keys.length) { $("hlist").innerHTML = `<div class="empty">इस महीने कोई अवकाश मार्क नहीं है।</div>`; return; }
+        $("hlist").innerHTML = keys.map((k) => `
+          <div class="hitem">
+            <div class="info">${esc(fmt(k))} · ${WD_FULL[wdOf(k)]}<small>${esc(holidays[k] || "कारण नहीं लिखा")}</small></div>
+            <button type="button" class="btn btn-danger btn-sm" data-del="${esc(k)}">हटाएँ</button>
+          </div>`).join("");
+      }
+
+      $("h-add").addEventListener("click", async () => {
+        const date = $("h-date").value;
+        const reason = $("h-reason").value.trim();
+        if (!date) { say("h-msg", "तारीख चुनें।", "err"); return; }
+        const btn = $("h-add");
+        btn.disabled = true;
+        try {
+          const att = await db.collection("attendance").doc(date).get();
+          const taken = att.exists && ((att.data().students || []).length > 0);
+          if (taken && !confirm(`${fmt(date)} की उपस्थिति पहले से दर्ज है। फिर भी इसे अवकाश मानना है? (रिपोर्ट में इस दिन H दिखेगा, उपस्थिति का डेटा सुरक्षित रहेगा)`)) return;
+          await db.collection("holidays").doc(date).set({
+            date, reason, createdBy: me.email || "", createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          say("h-msg", `${fmt(date)} (${WD_FULL[wdOf(date)]}) अवकाश मार्क हो गया।`, "ok");
+          $("h-reason").value = "";
+          if (date.slice(0, 7) !== $("month").value) { $("month").value = date.slice(0, 7); markStale(); }
+          await loadHolidays();
+        } catch (err) { console.error(err); say("h-msg", errText(err), "err"); }
+        finally { btn.disabled = false; }
+      });
+
+      $("hlist").addEventListener("click", async (e) => {
+        const b = e.target.closest("[data-del]");
+        if (!b) return;
+        const k = b.dataset.del;
+        if (!confirm(`${fmt(k)} का अवकाश हटाना है?`)) return;
+        try {
+          await db.collection("holidays").doc(k).delete();
+          say("h-msg", `${fmt(k)} का अवकाश हटा दिया गया।`, "ok");
+          await loadHolidays();
+        } catch (err) { say("h-msg", errText(err), "err"); }
+      });
+
+      // ---------- रिपोर्ट ----------
+      function markStale() {
+        raw = null; report = null;
+        $("result").classList.add("hidden");
+        say("gen-msg", "चयन बदला है। रिपोर्ट देखने के लिए '🔍 रिपोर्ट बनाएँ' दबाएँ।");
+      }
+      $("month").addEventListener("change", () => { markStale(); loadHolidays(); });
+      $("cls").addEventListener("change", markStale);
+      $("sunday").addEventListener("change", () => {
+        try { localStorage.setItem("rep-sunday", $("sunday").checked ? "on" : "off"); } catch (e) {}
+        if (raw) build();
+      });
+
+      $("gen-btn").addEventListener("click", async () => {
+        const ym = $("month").value, cls = $("cls").value;
+        if (!ym) { say("gen-msg", "महीना चुनें।", "err"); return; }
+        if (!cls) { say("gen-msg", "कक्षा चुनें (या 'सभी कक्षाएँ')।", "err"); return; }
+        const btn = $("gen-btn");
+        btn.disabled = true;
+        say("gen-msg", "डेटा लोड हो रहा है...");
+        try {
+          const base = db.collection("students");
+          const q = cls === "all" ? base : base.where("class", "in", [cls, Number(cls)]);
+          const [a, b] = monthRange(ym);
+          const [stuSnap, attSnap] = await Promise.all([
+            q.get(),
+            db.collection("attendance")
+              .where(firebase.firestore.FieldPath.documentId(), ">=", a)
+              .where(firebase.firestore.FieldPath.documentId(), "<=", b).get()
+          ]);
+          const students = stuSnap.docs.map((d) => { const x = d.data(); return { id: d.id, name: x.name || "", fatherName: x.fatherName || "", class: String(x.class || ""), rollNo: x.rollNo || 0 }; })
+            .sort((p, r) => Number(p.class) - Number(r.class) || Number(p.rollNo) - Number(r.rollNo) || p.name.localeCompare(r.name, "hi"));
+          const attByDate = {};
+          attSnap.docs.forEach((d) => { attByDate[d.id] = new Set(d.data().students || []); });
+          raw = { ym, cls, students, attByDate };
+          await loadHolidays();   // अवकाश ताज़ा करके रिपोर्ट बन जाती है
+          if (!report) build();
+          say("gen-msg", students.length ? "" : "इस कक्षा में कोई विद्यार्थी नहीं मिला।", students.length ? "" : "warn");
+        } catch (err) { console.error(err); say("gen-msg", errText(err), "err"); }
+        finally { btn.disabled = false; }
+      });
+
+      function build() {
+        const { ym, cls, students, attByDate } = raw;
+        const [y, m] = ym.split("-").map(Number);
+        const days = new Date(y, m, 0).getDate();
+        const sunday = $("sunday").checked;
+        const info = [];
+        let working = 0, holCount = 0;
+        for (let d = 1; d <= days; d++) {
+          const key = `${ym}-${String(d).padStart(2, "0")}`;
+          const dow = new Date(y, m - 1, d).getDay();
+          const att = attByDate[key];
+          let type, reason = "";
+          if (Object.prototype.hasOwnProperty.call(holidays, key)) { type = "H"; reason = holidays[key] || "अवकाश"; }
+          else if (att) type = "W";
+          else if (dow === 0 && sunday) { type = "H"; reason = "रविवार"; }
+          else type = "N";
+          if (type === "W") working++;
+          if (type === "H") holCount++;
+          info.push({ d, key, dow, type, reason, att });
+        }
+        const rows = students.map((s, i) => {
+          let p = 0, a = 0;
+          const cells = info.map((x) => {
+            if (x.type === "H") return "H";
+            if (x.type === "N") return "-";
+            if (x.att.has(s.id)) { p++; return "P"; }
+            a++; return "A";
+          });
+          return { i: i + 1, s, cells, p, a, pct: working ? Math.round((p / working) * 100) : 0 };
+        });
+        const avg = rows.length && working ? Math.round(rows.reduce((t, r) => t + r.pct, 0) / rows.length) : 0;
+        report = { ym, cls, days, info, rows, working, holCount, avg };
+
+        $("s-stu").textContent = rows.length;
+        $("s-work").textContent = working;
+        $("s-hol").textContent = holCount;
+        $("s-avg").textContent = avg + "%";
+        const cc = { P: "c-p", A: "c-a", H: "c-h", "-": "c-n" };
+        $("reg").innerHTML =
+          `<thead><tr><th>क्र.</th>${cls === "all" ? "<th>कक्षा</th>" : ""}<th class="nm">नाम</th>` +
+          info.map((x) => `<th class="${x.type === "H" ? "hol" : ""}" title="${esc(x.reason)}">${x.d}<small>${WD[x.dow]}</small></th>`).join("") +
+          `<th>P</th><th>A</th><th>%</th></tr></thead><tbody>` +
+          rows.map((r) => `<tr><td>${r.i}</td>${cls === "all" ? `<td>${esc(r.s.class)}</td>` : ""}<td class="nm" title="${esc(r.s.name)}">${esc(r.s.name)}</td>` +
+            r.cells.map((c) => `<td class="${cc[c]}">${c}</td>`).join("") +
+            `<td class="tot">${r.p}</td><td class="tot">${r.a}</td><td class="tot">${r.pct}</td></tr>`).join("") +
+          `</tbody>`;
+        $("result").classList.remove("hidden");
+        say("dl-msg", working ? "" : "इस महीने किसी दिन की उपस्थिति दर्ज नहीं है, इसलिए सभी खाने '-' हैं।", working ? "" : "warn");
+      }
+
+      // ---------- डाउनलोड ----------
+      $("dl-btn").addEventListener("click", () => {
+        if (!report) return;
+        const r = report;
+        const clsLabel = r.cls === "all" ? "सभी कक्षाएँ" : `कक्षा ${r.cls}`;
+        const rows = [];
+        rows.push(["GMS HARIPURA 1 TO 8 - ई-अटेंडेंस मासिक रिपोर्ट"]);
+        rows.push([`माह: ${monthTitle(r.ym)}`, clsLabel, `कार्य दिवस: ${r.working}`, `अवकाश: ${r.holCount}`]);
+        rows.push(["P = उपस्थित", "A = अनुपस्थित", "H = अवकाश", "- = उपस्थिति नहीं ली गई"]);
+        rows.push([]);
+        const head = ["क्र."]; if (r.cls === "all") head.push("कक्षा");
+        head.push("विद्यार्थी का नाम", "पिता का नाम", "क्रमांक");
+        r.info.forEach((x) => head.push(`${x.d} (${WD[x.dow]})`));
+        head.push("कुल उपस्थित (P)", "कुल अनुपस्थित (A)", "कार्य दिवस", "उपस्थिति %");
+        rows.push(head);
+        r.rows.forEach((x) => {
+          const line = [x.i]; if (r.cls === "all") line.push(`कक्षा ${x.s.class}`);
+          line.push(x.s.name, x.s.fatherName || "-", x.s.rollNo || "-", ...x.cells, x.p, x.a, r.working, x.pct);
+          rows.push(line);
+        });
+        const hol = r.info.filter((x) => x.type === "H");
+        if (hol.length) {
+          rows.push([]);
+          rows.push(["अवकाश की सूची"]);
+          hol.forEach((x) => rows.push([`${String(x.d).padStart(2, "0")}-${r.ym.slice(5)}-${r.ym.slice(0, 4)}`, WD_FULL[x.dow], x.reason]));
+        }
+        const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+        const blob = new Blob(["\uFEFF" + rows.map((row) => row.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `GMS-Haripura-E-Attendance-${r.cls === "all" ? "All-Classes" : "Class-" + r.cls}-${r.ym}.csv`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+        say("dl-msg", `${r.rows.length} विद्यार्थियों की ${monthTitle(r.ym)} की रिपोर्ट डाउनलोड हो गई।`, "ok");
+      });
+
+      loadHolidays();
+    }
+  </script>
+</body>
+</html>
