@@ -221,9 +221,14 @@
       let raw = null;        // {ym, cls, students, attByDate}
       let report = null;     // बनी हुई रिपोर्ट
 
-      const errText = (err) => err && err.code === "permission-denied"
-        ? "Firebase की अनुमति (Rules) नहीं है। Firestore Rules में 'holidays', 'students', 'attendance' जाँचें।"
-        : "कुछ गड़बड़ हुई, इंटरनेट जाँचकर दोबारा कोशिश करें।";
+      // डेटा 20 सेकंड में न आए तो "लोड हो रहा है" पर अटकने की जगह साफ़ संदेश दिखे
+      const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej({ code: "timeout" }), ms || 20000))]);
+      const errText = (err) => {
+        const code = err && (err.code || err.message) ? ` (${err.code || err.message})` : "";
+        if (err && err.code === "permission-denied") return "Firebase की अनुमति (Rules) नहीं है। Firestore Rules में 'holidays', 'students', 'attendance' जाँचें और पक्का करें कि आपका खाता मंज़ूर सूची में है।";
+        if (err && err.code === "timeout") return "डेटा आने में बहुत देर लग रही है। इंटरनेट जाँचें, या Firebase की सेटिंग/Rules देखें।";
+        return "कुछ गड़बड़ हुई, इंटरनेट जाँचकर दोबारा कोशिश करें।" + code;
+      };
       const monthRange = (ym) => [ym + "-01", ym + "-31"];
       const monthTitle = (ym) => { const [y, m] = ym.split("-").map(Number); return `${MONTHS[m - 1]} ${y}`; };
 
@@ -233,16 +238,16 @@
         if (!ym) return;
         try {
           const [a, b] = monthRange(ym);
-          const snap = await db.collection("holidays")
+          const snap = await withTimeout(db.collection("holidays")
             .where(firebase.firestore.FieldPath.documentId(), ">=", a)
-            .where(firebase.firestore.FieldPath.documentId(), "<=", b).get();
+            .where(firebase.firestore.FieldPath.documentId(), "<=", b).get());
           holidays = {};
           snap.docs.forEach((d) => { holidays[d.id] = (d.data().reason || "").trim(); });
           renderHolidays();
           if (raw && raw.ym === ym) build();
         } catch (err) {
           console.error(err);
-          $("hlist").innerHTML = `<div class="empty">${esc(errText(err))}</div>`;
+          $("hlist").innerHTML = `<div class="empty">${esc(errText(err))}<br><button type="button" class="btn btn-light btn-sm" data-retry="1" style="margin-top:10px">🔄 फिर कोशिश करें</button></div>`;
         }
       }
       function renderHolidays() {
@@ -278,6 +283,7 @@
       });
 
       $("hlist").addEventListener("click", async (e) => {
+        if (e.target.closest("[data-retry]")) { $("hlist").innerHTML = `<div class="empty">लोड हो रहा है...</div>`; loadHolidays(); return; }
         const b = e.target.closest("[data-del]");
         if (!b) return;
         const k = b.dataset.del;
@@ -313,12 +319,12 @@
           const base = db.collection("students");
           const q = cls === "all" ? base : base.where("class", "in", [cls, Number(cls)]);
           const [a, b] = monthRange(ym);
-          const [stuSnap, attSnap] = await Promise.all([
+          const [stuSnap, attSnap] = await withTimeout(Promise.all([
             q.get(),
             db.collection("attendance")
               .where(firebase.firestore.FieldPath.documentId(), ">=", a)
               .where(firebase.firestore.FieldPath.documentId(), "<=", b).get()
-          ]);
+          ]), 30000);
           const students = stuSnap.docs.map((d) => { const x = d.data(); return { id: d.id, name: x.name || "", fatherName: x.fatherName || "", class: String(x.class || ""), rollNo: x.rollNo || 0 }; })
             .sort((p, r) => Number(p.class) - Number(r.class) || Number(p.rollNo) - Number(r.rollNo) || p.name.localeCompare(r.name, "hi"));
           const attByDate = {};
