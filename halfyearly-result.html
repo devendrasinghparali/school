@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>प्रतिभा पर्व / अर्धवार्षिक परीक्षा मूल्यांकन पोर्टल 2026-27</title>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script defer src="firebase-config.js"></script>
     <style>
         :root {
             --primary: #1e3a8a;
@@ -18,7 +22,6 @@
         * { box-sizing: border-box; font-family: 'Noto Sans Devanagari', sans-serif; }
         body { margin: 0; background: var(--bg); color: var(--text); }
         
-        /* Top Navbar */
         .navbar {
             background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
             color: white;
@@ -46,7 +49,7 @@
         }
         .nav-btn:hover, .nav-btn.active { background: white; color: var(--primary); }
 
-        .container { max-width: 1380px; margin: 20px auto; padding: 0 16px; }
+        .container { max-width: 1450px; margin: 20px auto; padding: 0 16px; }
         .card {
             background: white;
             border-radius: 10px;
@@ -69,7 +72,7 @@
             gap: 8px;
         }
 
-        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
         .form-group { display: flex; flex-direction: column; gap: 4px; }
         .form-group label { font-size: 0.82rem; font-weight: 600; color: #475569; }
         .form-group input, .form-group select {
@@ -103,29 +106,31 @@
         .btn-warning { background: #d97706; color: white; }
         .btn-danger { background: #dc2626; color: white; }
         .btn-outline { background: white; border: 1px solid var(--primary); color: var(--primary); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
         .section { display: none; }
         .section.active { display: block; }
 
-        /* Question-wise Marks Grid */
-        .table-wrap { overflow-x: auto; border: 1px solid #94a3b8; border-radius: 6px; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-        th, td { border: 1px solid #94a3b8; padding: 5px 6px; text-align: center; }
-        th { background: #e2e8f0; font-weight: 700; color: #0f172a; }
+        .table-wrap { overflow-x: auto; border: 1px solid #94a3b8; border-radius: 6px; max-height: 70vh; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+        th, td { border: 1px solid #94a3b8; padding: 4px 5px; text-align: center; white-space: nowrap; }
+        th { background: #e2e8f0; font-weight: 700; color: #0f172a; position: sticky; top: 0; z-index: 2; }
+        .sticky-col { position: sticky; left: 0; background: #f8fafc; z-index: 1; font-weight: 600; }
+        th.sticky-col { z-index: 3; background: #e2e8f0; }
         
-        .q-1 { background: #dbeafe !important; } /* 1 mark */
-        .q-2 { background: #dcfce7 !important; } /* 2 marks */
-        .q-3 { background: #fef3c7 !important; } /* 3 marks */
-        .q-5 { background: #fce7f3 !important; } /* 5 marks */
+        .q-1 { background: #dbeafe !important; }
+        .q-2 { background: #dcfce7 !important; }
+        .q-3 { background: #fef3c7 !important; }
+        .q-5 { background: #fce7f3 !important; }
 
         .q-input {
-            width: 34px;
+            width: 32px;
             padding: 3px 2px;
             text-align: center;
             border: 1px solid #cbd5e1;
             border-radius: 4px;
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
         }
         .q-input:focus { border-color: #1d4ed8; background: #eff6ff; outline: none; }
         .q-input.invalid { border-color: red; background: #fee2e2; }
@@ -139,55 +144,55 @@
         }
         .badge-Aplus { background: #dcfce7; color: #166534; }
         .badge-A { background: #dbeafe; color: #1e40af; }
-        .badge-B { background: #fef3c7; color: #92400e; }
-        .badge-C { background: #ffedd5; color: #9a3412; }
-        .badge-DE { background: #fee2e2; color: #991b1b; }
+        .badge-Bplus, .badge-B { background: #fef3c7; color: #92400e; }
+        .badge-Cplus, .badge-C { background: #ffedd5; color: #9a3412; }
+        .badge-D, .badge-E { background: #fee2e2; color: #991b1b; }
 
-        /* Official Print Sheet Styling (Matches Uploaded Images) */
         .print-sheet {
             background: white;
             color: black;
-            padding: 16px;
+            padding: 12px;
             border: 1px solid #000;
-            margin-top: 12px;
+            margin-top: 8px;
+            font-size: 0.85rem;
         }
-        .sheet-header { text-align: center; margin-bottom: 10px; position: relative; }
-        .sheet-header .top-right { position: absolute; right: 0; top: 0; font-weight: 700; font-size: 0.9rem; }
-        .sheet-header h2 { margin: 0; font-size: 1.25rem; }
-        .sheet-header h3 { margin: 3px 0; font-size: 1.02rem; font-weight: 600; }
+        .sheet-header { text-align: center; margin-bottom: 8px; position: relative; }
+        .sheet-header .top-right { position: absolute; right: 0; top: 0; font-weight: 700; font-size: 0.85rem; }
+        .sheet-header h2 { margin: 0; font-size: 1.15rem; }
+        .sheet-header h3 { margin: 2px 0; font-size: 0.98rem; font-weight: 600; }
         .meta-line {
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
             font-weight: 600;
-            font-size: 0.9rem;
-            margin-bottom: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
             border-bottom: 1px dashed #666;
-            padding-bottom: 6px;
+            padding-bottom: 4px;
         }
         .official-table th, .official-table td {
             border: 1px solid #000 !important;
-            padding: 4px 5px;
+            padding: 3px 4px;
             color: #000;
             background: white !important;
+            font-size: 0.78rem;
         }
         .official-table th { background: #f1f5f9 !important; font-weight: 700; }
         .sign-footer {
             display: flex;
             justify-content: space-between;
-            margin-top: 36px;
+            margin-top: 28px;
             font-weight: 700;
-            font-size: 0.9rem;
-            padding: 0 12px;
+            font-size: 0.85rem;
+            padding: 0 8px;
         }
 
-        /* Parent Portal Card */
         .result-card {
-            max-width: 780px;
-            margin: 15px auto;
+            max-width: 820px;
+            margin: 12px auto;
             border: 3px double #1e3a8a;
-            padding: 22px;
+            padding: 20px;
             background: #fff;
             border-radius: 8px;
         }
@@ -198,181 +203,60 @@
             color: #854d0e;
             padding: 8px 14px;
             border-radius: 6px;
-            font-size: 0.85rem;
-            margin-bottom: 14px;
+            font-size: 0.88rem;
+            margin-bottom: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
         }
+        .status-bar.ok { background: #dcfce7; border-color: #86efac; color: #166534; }
+        .status-bar.err { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
 
+        /* Print styles */
         @media print {
-            body { background: white !important; }
-            .navbar, .no-print, .status-bar { display: none !important; }
-            .container { max-width: 100%; margin: 0; padding: 0; }
-            .card { box-shadow: none; border: none; padding: 0; margin: 0; }
-            .print-sheet { border: none; padding: 4px; margin: 0; }
-            .section { display: none !important; }
-            .section.print-active { display: block !important; }
-            @page { margin: 8mm; }
+            body * { visibility: hidden; }
+            .print-active, .print-active * { visibility: visible; }
+            .print-active {
+                position: absolute;
+                left: 0; top: 0; width: 100%;
+                display: block !important;
+            }
+            .no-print, .navbar, .status-bar, .card-title .btn { display: none !important; }
+            .print-sheet { border: none; padding: 0; margin: 0; }
+            .official-table th, .official-table td { font-size: 9pt !important; padding: 2px 3px !important; }
         }
     </style>
 </head>
 <body>
-
-<div class="navbar no-print">
-    <div>
-        <h1>प्रतिभा पर्व / अर्धवार्षिक मूल्यांकन पोर्टल (सत्र 2026-27)</h1>
-        <p>कक्षा 3 से 8 प्रश्नवार अंक प्रविष्टि, प्रपत्र-1, प्रपत्र-2, प्रपत्र-3 (Itemwise) एवं अभिभावक परिणाम कार्ड</p>
-    </div>
-    <div class="nav-tabs">
-        <button class="nav-btn active" onclick="switchTab('entry')">1. अंक प्रविष्टि (Q1-Q26)</button>
-        <button class="nav-btn" onclick="switchTab('prapatra1')">2. प्रपत्र-1 (समग्र सूची)</button>
-        <button class="nav-btn" onclick="switchTab('prapatra2')">3. प्रपत्र-2 (ग्रेडवार संकलन)</button>
-        <button class="nav-btn" onclick="switchTab('prapatra3')">4. प्रपत्र-3 (प्रश्नवार विश्लेषण)</button>
-        <button class="nav-btn" onclick="switchTab('parent')">5. अभिभावक परिणाम पोर्टल</button>
-    </div>
-</div>
-
-<div class="container">
-
-    <!-- Firebase & School Master Info -->
-    <div class="status-bar no-print">
+    <div class="navbar no-print">
         <div>
-            <strong>🔥 डेटाबेस स्थिति:</strong> <span id="dbStatus">लोकल डेमो मोड (आप नीचे दिए कोड में अपनी Firebase API जोड़ सकते हैं)</span>
+            <h1>प्रतिभा पर्व सत्र 2026-27</h1>
+            <p>अर्धवार्षिक परीक्षा · प्रश्नवार मूल्यांकन · प्रपत्र-1 / 2 / 3 · अभिभावक रिजल्ट</p>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="loadStudentsFromFirebase()">🔄 Firebase से विद्यार्थी लोड करें</button>
-            <button class="btn btn-success" onclick="saveMarksToFirebase()">💾 सभी अंक Firebase में सेव करें</button>
-            <button class="btn btn-outline" onclick="addDemoStudent()">+ नया विद्यार्थी जोड़ें</button>
-        </div>
-    </div>
-
-    <div class="card no-print">
-        <div class="card-title">
-            <span>🏫 शाला एवं परीक्षा सामान्य जानकारी</span>
-            <span style="font-size:0.82rem; color:#475569;">पूर्णांक: 60 अंक प्रति विषय | कुल प्रश्न: 26</span>
-        </div>
-        <div class="grid-4">
-            <div class="form-group">
-                <label>शाला का नाम</label>
-                <input type="text" id="schoolName" value="शासकीय माध्यमिक/प्राथमिक विद्यालय" oninput="refreshAllViews()">
-            </div>
-            <div class="form-group">
-                <label>डाइस कोड (DISE Code)</label>
-                <input type="text" id="diceCode" value="23190000000" oninput="refreshAllViews()">
-            </div>
-            <div class="form-group">
-                <label>जन शिक्षा केंद्र (Jankendra)</label>
-                <input type="text" id="janShiksha" value="सुवासरा" oninput="refreshAllViews()">
-            </div>
-            <div class="form-group">
-                <label>विकास खंड / जिला</label>
-                <input type="text" id="blockDist" value="सीतामऊ / मंदसौर" oninput="refreshAllViews()">
-            </div>
-            <div class="form-group">
-                <label>कक्षा चुनें (Class 3 to 8)</label>
-                <select id="selectedClass" onchange="onClassChange()">
-                    <option value="3">कक्षा - 3 (प्राथमिक)</option>
-                    <option value="4">कक्षा - 4 (प्राथमिक)</option>
-                    <option value="5" selected>कक्षा - 5 (प्राथमिक)</option>
-                    <option value="6">कक्षा - 6 (माध्यमिक)</option>
-                    <option value="7">कक्षा - 7 (माध्यमिक)</option>
-                    <option value="8">कक्षा - 8 (माध्यमिक)</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>विषय चुनें (अंक प्रविष्टि व प्रपत्र-3 हेतु)</label>
-                <select id="selectedSubject" onchange="renderMarksEntryTable(); renderPrapatra3();">
-                    <!-- Populated dynamically -->
-                </select>
-            </div>
-            <div class="form-group">
-                <label>कक्षा शिक्षक का नाम</label>
-                <input type="text" id="teacherName" value="देवेन्द्र सिंह परिहार" oninput="refreshAllViews()">
-            </div>
-            <div class="form-group">
-                <label>सत्यापनकर्ता / प्रधानाध्यापक</label>
-                <input type="text" id="hmName" value="प्रधानाध्यापक" oninput="refreshAllViews()">
-            </div>
+        <div class="nav-tabs">
+            <button class="nav-btn active" onclick="switchTab('entry')">अंक प्रविष्टि</button>
+            <button class="nav-btn" onclick="switchTab('prapatra1')">प्रपत्र-1</button>
+            <button class="nav-btn" onclick="switchTab('prapatra2')">प्रपत्र-2</button>
+            <button class="nav-btn" onclick="switchTab('prapatra3')">प्रपत्र-3</button>
+            <button class="nav-btn" onclick="switchTab('parent')">अभिभावक रिजल्ट</button>
+            <a href="home.html" class="nav-btn" style="text-decoration:none;">होम</a>
         </div>
     </div>
 
-    <!-- TAB 1: QUESTION WISE MARKS ENTRY -->
-    <div id="sec-entry" class="section active">
-        <div class="card">
-            <div class="card-title">
-                <span>✍️ प्रश्नवार अंक प्रविष्टि (Q1 से Q26 | पूर्णांक 60)</span>
-                <div style="font-size:0.78rem; display:flex; gap:8px; flex-wrap:wrap;">
-                    <span class="badge q-1" style="color:#1e3a8a;">प्र. 1-10: 1 अंक (10)</span>
-                    <span class="badge q-2" style="color:#166534;">प्र. 11-16: 2 अंक (12)</span>
-                    <span class="badge q-3" style="color:#92400e;">प्र. 17-22: 3 अंक (18)</span>
-                    <span class="badge q-5" style="color:#9d174d;">प्र. 23-26: 5 अंक (20)</span>
-                </div>
-            </div>
-            <p style="font-size:0.83rem; color:#475569; margin-top:0;">
-                नोट: प्रत्येक प्रश्न के सामने प्राप्त अंक भरें। अनुपस्थित (Absent) विद्यार्थी के लिए "अनु." चेकबॉक्स पर टिक करें।
-            </p>
-            <div class="table-wrap">
-                <table id="marksEntryTable">
-                    <!-- Dynamic Header & Rows -->
-                </table>
-            </div>
+    <div class="container">
+        <div id="statusBar" class="status-bar no-print">
+            <span id="dbStatus">Firebase कनेक्ट हो रहा है...</span>
+            <span id="studentCount">विद्यार्थी: 0</span>
         </div>
-    </div>
 
-    <!-- TAB 2: PRAPATRA 1 -->
-    <div id="sec-prapatra1" class="section">
-        <div class="card">
-            <div class="card-title no-print">
-                <span>📄 शैक्षिक मूल्यांकन प्रपत्र-1 (विद्यार्थीवार समग्र विवरण)</span>
-                <button class="btn btn-primary" onclick="printSection('sec-prapatra1', 'landscape')">🖨️ प्रपत्र-1 PDF प्रिंट करें (A3/A4 Landscape)</button>
-            </div>
-            <div class="print-sheet" id="prapatra1Container">
-                <!-- Dynamic Prapatra 1 -->
-            </div>
-        </div>
-    </div>
-
-    <!-- TAB 3: PRAPATRA 2 -->
-    <div id="sec-prapatra2" class="section">
-        <div class="card">
-            <div class="card-title no-print">
-                <span>📊 शैक्षिक मूल्यांकन प्रपत्र-2 (ग्रेडवार छात्रों की संख्या संकलन)</span>
-                <button class="btn btn-primary" onclick="printSection('sec-prapatra2', 'portrait')">🖨️ प्रपत्र-2 PDF प्रिंट करें (A4 Portrait)</button>
-            </div>
-            <div class="print-sheet" id="prapatra2Container">
-                <!-- Dynamic Prapatra 2 -->
-            </div>
-        </div>
-    </div>
-
-    <!-- TAB 4: PRAPATRA 3 -->
-    <div id="sec-prapatra3" class="section">
-        <div class="card">
-            <div class="card-title no-print">
-                <span>🔍 प्रपत्र-3: उत्तरपुस्तिकाओं का प्रश्नवार विश्लेषण (Itemwise Analysis Format)</span>
-                <button class="btn btn-primary" onclick="printSection('sec-prapatra3', 'landscape')">🖨️ प्रपत्र-3 PDF प्रिंट करें (Landscape)</button>
-            </div>
-            <div class="print-sheet" id="prapatra3Container">
-                <!-- Dynamic Prapatra 3 -->
-            </div>
-        </div>
-    </div>
-
-    <!-- TAB 5: PARENT RESULT PORTAL -->
-    <div id="sec-parent" class="section">
-        <div class="card">
-            <div class="card-title no-print">
-                <span>👨‍👩‍👧‍👦 अभिभावक / विद्यार्थी परिणाम पोर्टल (प्रगति पत्रक डाउनलोड)</span>
-                <button class="btn btn-success" onclick="printSection('sec-parent', 'portrait')">🖨️ रिजल्ट कार्ड PDF प्रिंट / डाउनलोड करें</button>
-            </div>
-
-            <div class="grid-4 no-print" style="background:#f1f5f9; padding:12px; border-radius:8px; margin-bottom:16px;">
+        <!-- Controls -->
+        <div class="card no-print">
+            <div class="grid-4">
                 <div class="form-group">
-                    <label>कक्षा चुनें</label>
-                    <select id="parentClassSelect" onchange="populateParentStudentDropdown()">
+                    <label>कक्षा चुनें (3 से 8)</label>
+                    <select id="selectedClass" onchange="onClassChange()">
                         <option value="3">कक्षा - 3</option>
                         <option value="4">कक्षा - 4</option>
                         <option value="5" selected>कक्षा - 5</option>
@@ -382,866 +266,929 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label>विद्यार्थी का नाम चुनें (या रोल नं./ID खोजें)</label>
-                    <select id="parentStudentSelect" onchange="renderParentResultCard()">
-                        <!-- Dynamic -->
-                    </select>
+                    <label>विषय चुनें</label>
+                    <select id="selectedSubject" onchange="refreshAllViews()"></select>
                 </div>
                 <div class="form-group">
-                    <label>रोल नंबर / समग्र ID से खोजें</label>
-                    <input type="text" id="parentSearchInput" placeholder="नाम या रोल नंबर लिखें..." oninput="searchParentStudent()">
+                    <label>विद्यालय / डाइस कोड</label>
+                    <input type="text" id="schoolName" value="GMS HARIPURA" placeholder="शाला का नाम">
+                    <input type="text" id="diceCode" value="23190824401" placeholder="डाइस कोड" style="margin-top:4px;">
+                </div>
+                <div class="form-group" style="justify-content:flex-end; gap:8px;">
+                    <button class="btn btn-success" id="btnSave" onclick="saveMarksToFirebase()">💾 Firebase में सेव करें</button>
+                    <button class="btn btn-outline" onclick="loadStudentsFromFirebase()">🔄 रीलोड</button>
                 </div>
             </div>
+        </div>
 
-            <div id="parentResultContainer">
-                <!-- Dynamic Parent Result Card -->
+        <!-- TAB 1: MARKS ENTRY -->
+        <div id="sec-entry" class="section active">
+            <div class="card">
+                <div class="card-title">
+                    <span>✍️ प्रश्नवार अंक प्रविष्टि (Q1–Q26 | पूर्णांक 60)</span>
+                    <div style="font-size:0.76rem; display:flex; gap:6px; flex-wrap:wrap;">
+                        <span class="badge q-1" style="color:#1e3a8a;">1-10: 1 अंक</span>
+                        <span class="badge q-2" style="color:#166534;">11-16: 2 अंक</span>
+                        <span class="badge q-3" style="color:#92400e;">17-22: 3 अंक</span>
+                        <span class="badge q-5" style="color:#9d174d;">23-26: 5 अंक</span>
+                    </div>
+                </div>
+                <p style="font-size:0.82rem; color:#475569; margin:0 0 10px;">
+                    प्रत्येक प्रश्न में प्राप्त अंक भरें (अधिकतम अंक से अधिक नहीं)। अनुपस्थित विद्यार्थी के लिए “अनु.” चेक करें।
+                </p>
+                <div class="table-wrap">
+                    <table id="marksEntryTable"></table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: PRAPATRA 1 -->
+        <div id="sec-prapatra1" class="section">
+            <div class="card">
+                <div class="card-title no-print">
+                    <span>📄 शैक्षिक मूल्यांकन प्रपत्र-1 (विद्यार्थीवार जानकारी)</span>
+                    <button class="btn btn-primary" onclick="printSection('sec-prapatra1', 'landscape')">🖨️ प्रपत्र-1 प्रिंट (Landscape)</button>
+                </div>
+                <div class="print-sheet" id="prapatra1Container"></div>
+            </div>
+        </div>
+
+        <!-- TAB 3: PRAPATRA 2 -->
+        <div id="sec-prapatra2" class="section">
+            <div class="card">
+                <div class="card-title no-print">
+                    <span>📊 शैक्षिक मूल्यांकन प्रपत्र-2 (ग्रेडवार छात्रों की संख्या)</span>
+                    <button class="btn btn-primary" onclick="printSection('sec-prapatra2', 'portrait')">🖨️ प्रपत्र-2 प्रिंट (Portrait)</button>
+                </div>
+                <div class="print-sheet" id="prapatra2Container"></div>
+            </div>
+        </div>
+
+        <!-- TAB 4: PRAPATRA 3 -->
+        <div id="sec-prapatra3" class="section">
+            <div class="card">
+                <div class="card-title no-print">
+                    <span>📋 उत्तरपुस्तिकाओं का प्रश्नवार विश्लेषण (प्रपत्र-3 / Itemwise)</span>
+                    <button class="btn btn-primary" onclick="printSection('sec-prapatra3', 'landscape')">🖨️ प्रपत्र-3 प्रिंट (Landscape)</button>
+                </div>
+                <div class="print-sheet" id="prapatra3Container"></div>
+            </div>
+        </div>
+
+        <!-- TAB 5: PARENT RESULT -->
+        <div id="sec-parent" class="section">
+            <div class="card">
+                <div class="card-title no-print">
+                    <span>👨‍👩‍👧 अभिभावक रिजल्ट कार्ड</span>
+                    <button class="btn btn-success" onclick="printSection('sec-parent', 'portrait')">🖨️ रिजल्ट कार्ड प्रिंट / डाउनलोड</button>
+                </div>
+                <div class="grid-4 no-print" style="background:#f1f5f9; padding:12px; border-radius:8px; margin-bottom:16px;">
+                    <div class="form-group">
+                        <label>कक्षा</label>
+                        <select id="parentClassSelect" onchange="populateParentStudentDropdown()">
+                            <option value="3">कक्षा - 3</option>
+                            <option value="4">कक्षा - 4</option>
+                            <option value="5" selected>कक्षा - 5</option>
+                            <option value="6">कक्षा - 6</option>
+                            <option value="7">कक्षा - 7</option>
+                            <option value="8">कक्षा - 8</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>विद्यार्थी चुनें</label>
+                        <select id="parentStudentSelect" onchange="renderParentResultCard()"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>नाम / रोल से खोजें</label>
+                        <input type="text" id="parentSearchInput" placeholder="नाम या रोल नंबर..." oninput="searchParentStudent()">
+                    </div>
+                </div>
+                <div id="parentResultContainer"></div>
             </div>
         </div>
     </div>
 
-</div>
-
-<!-- =====================================================================
-     FIREBASE SDK INTEGRATION (अपना Firebase Config यहाँ पेस्ट करें)
-     ===================================================================== -->
-<script type="module">
-    // 1. Firebase CDN Imports (Uncomment when adding your real Firebase API keys)
-    /*
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, getDocs, doc, setDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-    // या Realtime Database के लिए:
-    // import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const firebaseConfig = {
-        apiKey: "YOUR_API_KEY",
-        authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-        projectId: "YOUR_PROJECT_ID",
-        storageBucket: "YOUR_PROJECT_ID.appspot.com",
-        messagingSenderId: "YOUR_SENDER_ID",
-        appId: "YOUR_APP_ID"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    window.firebaseDB = db;
-    window.firestoreOps = { collection, getDocs, doc, setDoc, query, where };
-    document.getElementById('dbStatus').innerText = "✅ Firebase से कनेक्टेड";
-    */
-</script>
-
 <script>
-    // =========================================================================
-    // 1. SUBJECTS & QUESTION WEIGHTAGE CONFIGURATION
-    // =========================================================================
-    const SUBJECTS_3_TO_5 = [
-        { id: 'hindi', name: 'हिन्दी' },
-        { id: 'english', name: 'अंग्रेजी' },
-        { id: 'maths', name: 'गणित' },
-        { id: 'evs', name: 'पर्यावरण अध्ययन' }
-    ];
+// =========================================================================
+// SUBJECTS & QUESTION WEIGHTAGE
+// =========================================================================
+const SUBJECTS_3_TO_5 = [
+    { id: 'hindi', name: 'हिन्दी' },
+    { id: 'english', name: 'अंग्रेजी' },
+    { id: 'maths', name: 'गणित' },
+    { id: 'evs', name: 'पर्यावरण अध्ययन' }
+];
+const SUBJECTS_6_TO_8 = [
+    { id: 'hindi', name: 'हिन्दी' },
+    { id: 'english', name: 'अंग्रेजी' },
+    { id: 'sanskrit', name: 'संस्कृत' },
+    { id: 'maths', name: 'गणित' },
+    { id: 'science', name: 'विज्ञान' },
+    { id: 'sst', name: 'सामाजिक विज्ञान' }
+];
 
-    const SUBJECTS_6_TO_8 = [
-        { id: 'hindi', name: 'हिन्दी' },
-        { id: 'english', name: 'अंग्रेजी' },
-        { id: 'sanskrit', name: 'संस्कृत' },
-        { id: 'maths', name: 'गणित' },
-        { id: 'science', name: 'विज्ञान' },
-        { id: 'sst', name: 'सामाजिक विज्ञान' }
-    ];
+function getSubjectsForClass(cls) {
+    return parseInt(cls) <= 5 ? SUBJECTS_3_TO_5 : SUBJECTS_6_TO_8;
+}
 
-    function getSubjectsForClass(cls) {
-        return parseInt(cls) <= 5 ? SUBJECTS_3_TO_5 : SUBJECTS_6_TO_8;
-    }
+function getQuestionMaxMark(qNum) {
+    if (qNum >= 1 && qNum <= 10) return 1;
+    if (qNum >= 11 && qNum <= 16) return 2;
+    if (qNum >= 17 && qNum <= 22) return 3;
+    if (qNum >= 23 && qNum <= 26) return 5;
+    return 0;
+}
 
-    // Question max marks: Q1-10 = 1m, Q11-16 = 2m, Q17-22 = 3m, Q23-26 = 5m (Total = 60)
-    function getQuestionMaxMark(qNum) {
-        if (qNum >= 1 && qNum <= 10) return 1;
-        if (qNum >= 11 && qNum <= 16) return 2;
-        if (qNum >= 17 && qNum <= 22) return 3;
-        if (qNum >= 23 && qNum <= 26) return 5;
-        return 0;
-    }
-
-    // =========================================================================
-    // 2. EXACT GRADE CHART CALCULATION (AS PER UPLOADED IMAGE 4)
-    // =========================================================================
-    function calculateGrade(obtained, maxMarks) {
-        if (obtained === null || obtained === undefined || isNaN(obtained)) return '-';
-        const m = Math.round(obtained);
-        
-        // Exact Slab for 60 Marks (Per Subject)
-        if (maxMarks === 60) {
-            if (m >= 51) return 'A+';
-            if (m >= 45) return 'A';
-            if (m >= 40) return 'B+';
-            if (m >= 34) return 'B';
-            if (m >= 31) return 'C+';
-            if (m >= 28) return 'C';
-            if (m >= 20) return 'D';
-            return 'E';
-        }
-        // Exact Slab for 240 Marks (Class 3-5 Total: 4 subjects x 60)
-        if (maxMarks === 240) {
-            if (m >= 204) return 'A+';
-            if (m >= 180) return 'A';
-            if (m >= 158) return 'B+';
-            if (m >= 134) return 'B';
-            if (m >= 122) return 'C+';
-            if (m >= 110) return 'C';
-            if (m >= 79) return 'D';
-            return 'E';
-        }
-        // Exact Slab for 360 Marks (Class 6-8 Total: 6 subjects x 60)
-        if (maxMarks === 360) {
-            if (m >= 306) return 'A+';
-            if (m >= 270) return 'A';
-            if (m >= 238) return 'B+';
-            if (m >= 202) return 'B';
-            if (m >= 184) return 'C+';
-            if (m >= 166) return 'C';
-            if (m >= 119) return 'D';
-            return 'E';
-        }
-        // Fallback percentage
-        const pct = (obtained / maxMarks) * 100;
-        if (pct >= 85) return 'A+';
-        if (pct >= 75) return 'A';
-        if (pct >= 66) return 'B+';
-        if (pct >= 56) return 'B';
-        if (pct >= 51) return 'C+';
-        if (pct >= 46) return 'C';
-        if (pct >= 33) return 'D';
+// Exact grade slabs from uploaded chart
+function calculateGrade(obtained, maxMarks) {
+    if (obtained === null || obtained === undefined || isNaN(obtained)) return '-';
+    const m = Math.round(Number(obtained));
+    if (maxMarks === 60) {
+        if (m >= 51) return 'A+';
+        if (m >= 45) return 'A';
+        if (m >= 40) return 'B+';
+        if (m >= 34) return 'B';
+        if (m >= 31) return 'C+';
+        if (m >= 28) return 'C';
+        if (m >= 20) return 'D';
         return 'E';
     }
+    if (maxMarks === 240) { // 4 × 60
+        if (m >= 204) return 'A+';
+        if (m >= 180) return 'A';
+        if (m >= 158) return 'B+';
+        if (m >= 134) return 'B';
+        if (m >= 122) return 'C+';
+        if (m >= 110) return 'C';
+        if (m >= 79) return 'D';
+        return 'E';
+    }
+    if (maxMarks === 360) { // 6 × 60
+        if (m >= 306) return 'A+';
+        if (m >= 270) return 'A';
+        if (m >= 238) return 'B+';
+        if (m >= 202) return 'B';
+        if (m >= 184) return 'C+';
+        if (m >= 166) return 'C';
+        if (m >= 119) return 'D';
+        return 'E';
+    }
+    const pct = (m / maxMarks) * 100;
+    if (pct >= 85) return 'A+';
+    if (pct >= 75) return 'A';
+    if (pct >= 66) return 'B+';
+    if (pct >= 56) return 'B';
+    if (pct >= 51) return 'C+';
+    if (pct >= 46) return 'C';
+    if (pct >= 33) return 'D';
+    return 'E';
+}
 
-    const GRADES_LIST = ['A+', 'A', 'B+', 'B', 'C+', 'C', 'D', 'E'];
+const GRADES_LIST = ['A+', 'A', 'B+', 'B', 'C+', 'C', 'D', 'E'];
 
-    // =========================================================================
-    // 3. DEMO DATA STORE (Replaced automatically when Firebase loads)
-    // =========================================================================
-    let studentsData = [
-        {
-            id: 'STU101', rollNo: '101', class: '5', name: 'आरव शर्मा', fatherName: 'राजेश शर्मा',
-            marks: {
-                hindi: { absent: false, q: [1,1,1,1,1,1,1,1,0,1, 2,2,2,1,2,2, 3,3,2,3,3,2, 5,4,5,4] },
-                english: { absent: false, q: [1,1,1,0,1,1,1,1,1,0, 2,1,2,2,1,2, 3,2,3,2,3,2, 4,4,5,3] },
-                maths: { absent: false, q: [1,1,1,1,1,1,1,1,1,1, 2,2,2,2,2,2, 3,3,3,3,2,3, 5,5,4,5] },
-                evs: { absent: false, q: [1,1,1,1,0,1,1,1,1,1, 2,2,1,2,2,2, 3,3,3,2,3,3, 5,4,4,4] }
-            }
-        },
-        {
-            id: 'STU102', rollNo: '102', class: '5', name: 'अनन्या वर्मा', fatherName: 'महेश वर्मा',
-            marks: {
-                hindi: { absent: false, q: [1,1,0,1,1,0,1,1,1,0, 1,2,1,1,2,1, 2,2,3,2,2,1, 4,3,4,3] },
-                english: { absent: false, q: [1,0,1,1,0,1,1,0,1,1, 1,1,2,1,1,1, 2,2,2,1,2,2, 3,3,4,3] },
-                maths: { absent: false, q: [1,1,1,0,1,1,0,1,1,1, 2,1,1,2,1,2, 2,3,2,2,2,2, 4,3,3,4] },
-                evs: { absent: false, q: [1,1,0,1,1,1,1,0,1,1, 2,1,2,1,2,1, 2,2,3,2,3,2, 4,4,3,3] }
-            }
-        },
-        {
-            id: 'STU103', rollNo: '103', class: '5', name: 'रोहन पाटीदार', fatherName: 'सुरेश पाटीदार',
-            marks: {
-                hindi: { absent: true, q: Array(26).fill(0) },
-                english: { absent: true, q: Array(26).fill(0) },
-                maths: { absent: true, q: Array(26).fill(0) },
-                evs: { absent: true, q: Array(26).fill(0) }
-            }
-        },
-        {
-            id: 'STU201', rollNo: '201', class: '8', name: 'कनिष्का राठौर', fatherName: 'दिनेश राठौर',
-            marks: {
-                hindi: { absent: false, q: [1,1,1,1,1,1,1,1,1,0, 2,2,2,2,1,2, 3,3,3,2,3,3, 5,4,5,4] },
-                english: { absent: false, q: [1,1,1,0,1,1,1,1,1,1, 2,2,1,2,2,2, 3,2,3,3,2,3, 4,5,4,4] },
-                sanskrit: { absent: false, q: [1,1,1,1,1,1,1,1,1,1, 2,2,2,2,2,2, 3,3,3,3,3,2, 5,5,4,5] },
-                maths: { absent: false, q: [1,1,1,1,0,1,1,1,1,1, 2,2,2,1,2,2, 3,3,2,3,3,3, 5,4,5,4] },
-                science: { absent: false, q: [1,1,1,1,1,1,1,0,1,1, 2,2,2,2,2,1, 3,3,3,3,2,3, 4,5,4,5] },
-                sst: { absent: false, q: [1,1,1,1,1,0,1,1,1,1, 2,1,2,2,2,2, 3,2,3,3,3,2, 4,4,5,4] }
-            }
+function gradeBadgeClass(g) {
+    if (g === 'A+') return 'badge-Aplus';
+    if (g === 'A') return 'badge-A';
+    if (g === 'B+' || g === 'B') return 'badge-B';
+    if (g === 'C+' || g === 'C') return 'badge-C';
+    return 'badge-E';
+}
+
+// =========================================================================
+// DATA
+// =========================================================================
+let studentsData = [];          // { id, name, fatherName, class, rollNo, marks: { subjectId: { qs: [], absent: bool } } }
+let marksCollection = 'pratibha_parv_2026'; // Firestore collection for marks
+
+function ensureStudentMarks(student) {
+    if (!student.marks) student.marks = {};
+    const subs = getSubjectsForClass(student.class);
+    subs.forEach(s => {
+        if (!student.marks[s.id]) {
+            student.marks[s.id] = {
+                qs: Array(27).fill(null), // index 1..26
+                absent: false
+            };
         }
-    ];
+    });
+}
 
-    // Ensure student has initialized marks structure for all subjects of their class
-    function ensureStudentMarks(student) {
-        if (!student.marks) student.marks = {};
-        const subs = getSubjectsForClass(student.class);
-        subs.forEach(s => {
-            if (!student.marks[s.id]) {
-                student.marks[s.id] = { absent: false, q: Array(26).fill(0) };
-            } else if (!student.marks[s.id].q || student.marks[s.id].q.length !== 26) {
-                student.marks[s.id].q = Array(26).fill(0);
+function getSubjectTotal(subData) {
+    if (!subData || subData.absent) return 0;
+    let t = 0;
+    for (let q = 1; q <= 26; q++) {
+        const v = subData.qs[q];
+        if (v !== null && v !== undefined && !isNaN(v)) t += Number(v);
+    }
+    return t;
+}
+
+// =========================================================================
+// FIREBASE LOAD / SAVE
+// =========================================================================
+function setStatus(msg, type) {
+    const bar = document.getElementById('statusBar');
+    const el = document.getElementById('dbStatus');
+    el.textContent = msg;
+    bar.className = 'status-bar no-print' + (type ? ' ' + type : '');
+}
+
+async function loadStudentsFromFirebase(silent = false) {
+    if (typeof db === 'undefined') {
+        setStatus('Firebase लोड नहीं हुआ। पेज रीफ्रेश करें।', 'err');
+        return;
+    }
+    try {
+        if (!silent) setStatus('विद्यार्थी डेटा लोड हो रहा है...', '');
+        const snap = await db.collection('students').get();
+        const loaded = [];
+        snap.forEach(doc => {
+            const d = doc.data();
+            const cls = String(d.class || '').trim();
+            if (!cls || parseInt(cls) < 3 || parseInt(cls) > 8) return;
+            loaded.push({
+                id: doc.id,
+                name: d.name || '',
+                fatherName: d.fatherName || '',
+                class: cls,
+                rollNo: d.rollNo != null ? d.rollNo : '',
+                marks: {}
+            });
+        });
+        // Sort by class then roll
+        loaded.sort((a, b) => {
+            const c = parseInt(a.class) - parseInt(b.class);
+            if (c !== 0) return c;
+            return Number(a.rollNo || 0) - Number(b.rollNo || 0);
+        });
+
+        // Load marks
+        const marksSnap = await db.collection(marksCollection).get();
+        const marksMap = {};
+        marksSnap.forEach(doc => {
+            marksMap[doc.id] = doc.data();
+        });
+
+        loaded.forEach(stu => {
+            if (marksMap[stu.id] && marksMap[stu.id].subjects) {
+                stu.marks = marksMap[stu.id].subjects;
             }
+            ensureStudentMarks(stu);
+        });
+
+        studentsData = loaded;
+        document.getElementById('studentCount').textContent = 'विद्यार्थी (3-8): ' + studentsData.length;
+        setStatus('✅ Firebase से ' + studentsData.length + ' विद्यार्थी लोड हुए', 'ok');
+        refreshAllViews();
+    } catch (err) {
+        console.error(err);
+        setStatus('लोड त्रुटि: ' + err.message, 'err');
+        // Fallback to localStorage
+        const saved = localStorage.getItem('pratibha_parv_2026_data');
+        if (saved) {
+            try {
+                studentsData = JSON.parse(saved);
+                studentsData.forEach(ensureStudentMarks);
+                document.getElementById('studentCount').textContent = 'लोकल: ' + studentsData.length;
+                setStatus('लोकल डेटा से लोड (Firebase त्रुटि)', 'err');
+                refreshAllViews();
+            } catch (e) {}
+        }
+    }
+}
+
+async function saveMarksToFirebase() {
+    const btn = document.getElementById('btnSave');
+    btn.disabled = true;
+    btn.textContent = 'सेव हो रहा है...';
+    localStorage.setItem('pratibha_parv_2026_data', JSON.stringify(studentsData));
+
+    if (typeof db === 'undefined') {
+        alert('Firebase उपलब्ध नहीं। डेटा लोकल में सेव हो गया।');
+        btn.disabled = false;
+        btn.textContent = '💾 Firebase में सेव करें';
+        return;
+    }
+    try {
+        const batch = db.batch();
+        let count = 0;
+        studentsData.forEach(stu => {
+            const ref = db.collection(marksCollection).doc(stu.id);
+            batch.set(ref, {
+                studentId: stu.id,
+                name: stu.name,
+                class: stu.class,
+                subjects: stu.marks,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true });
+            count++;
+        });
+        await batch.commit();
+        setStatus('✅ ' + count + ' विद्यार्थियों के अंक Firebase में सेव हो गए', 'ok');
+        alert('सभी अंक सफलतापूर्वक Firebase में सेव हो गए!');
+    } catch (err) {
+        console.error(err);
+        setStatus('सेव त्रुटि: ' + err.message, 'err');
+        alert('सेव करने में त्रुटि: ' + err.message + '\n(लोकल बैकअप सेव हो चुका है)');
+    }
+    btn.disabled = false;
+    btn.textContent = '💾 Firebase में सेव करें';
+}
+
+// =========================================================================
+// UI CONTROLS
+// =========================================================================
+function switchTab(tabId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('sec-' + tabId).classList.add('active');
+    if (event && event.target && event.target.classList.contains('nav-btn')) {
+        event.target.classList.add('active');
+    } else {
+        // find matching button
+        document.querySelectorAll('.nav-btn').forEach(b => {
+            if (b.getAttribute('onclick') && b.getAttribute('onclick').includes(tabId)) b.classList.add('active');
         });
     }
+    refreshAllViews();
+}
 
-    // =========================================================================
-    // 4. FIREBASE CRUD FUNCTIONS (Connects directly to your Firestore/RTDB)
-    // =========================================================================
-    async function loadStudentsFromFirebase(silent = false) {
-        if (!window.firebaseDB) {
-            if (!silent) {
-                alert("Root में ./firebase-config.js कनेक्ट नहीं हो पाया है। अभी डेमो डेटा दिखाया जा रहा है।");
-            }
-            refreshAllViews();
-            return;
+function onClassChange() {
+    const cls = document.getElementById('selectedClass').value;
+    const subSelect = document.getElementById('selectedSubject');
+    const subs = getSubjectsForClass(cls);
+    subSelect.innerHTML = subs.map(s => `<option value="${s.id}">${s.name} (पूर्णांक 60)</option>`).join('');
+    document.getElementById('parentClassSelect').value = cls;
+    refreshAllViews();
+}
+
+function refreshAllViews() {
+    renderMarksEntryTable();
+    renderPrapatra1();
+    renderPrapatra2();
+    renderPrapatra3();
+    populateParentStudentDropdown();
+}
+
+// =========================================================================
+// MARKS ENTRY TABLE
+// =========================================================================
+function renderMarksEntryTable() {
+    const cls = document.getElementById('selectedClass').value;
+    const subId = document.getElementById('selectedSubject').value;
+    const classStudents = studentsData.filter(s => String(s.class) === String(cls));
+    const table = document.getElementById('marksEntryTable');
+    if (!table) return;
+
+    let thead = `<thead>
+        <tr>
+            <th class="sticky-col" rowspan="2">क्र.</th>
+            <th class="sticky-col" rowspan="2" style="min-width:130px; left:40px;">विद्यार्थी का नाम</th>
+            <th rowspan="2">अनु.</th>
+            <th rowspan="2">अनु.</th>
+            <th colspan="10" class="q-1">1 अंक (प्र.1-10)</th>
+            <th colspan="6" class="q-2">2 अंक (11-16)</th>
+            <th colspan="6" class="q-3">3 अंक (17-22)</th>
+            <th colspan="4" class="q-5">5 अंक (23-26)</th>
+            <th rowspan="2">कुल<br>(60)</th>
+            <th rowspan="2">ग्रेड</th>
+        </tr>
+        <tr>`;
+    for (let q = 1; q <= 26; q++) {
+        let clsQ = q <= 10 ? 'q-1' : q <= 16 ? 'q-2' : q <= 22 ? 'q-3' : 'q-5';
+        thead += `<th class="${clsQ}">${q}</th>`;
+    }
+    thead += `</tr></thead><tbody>`;
+
+    if (classStudents.length === 0) {
+        thead += `<tr><td colspan="32" style="padding:20px; color:#64748b;">इस कक्षा के कोई विद्यार्थी नहीं मिले। Students पेज से डेटा चेक करें।</td></tr>`;
+    }
+
+    classStudents.forEach((stu, idx) => {
+        ensureStudentMarks(stu);
+        const subData = stu.marks[subId] || { qs: Array(27).fill(null), absent: false };
+        const total = getSubjectTotal(subData);
+        const grade = subData.absent ? 'अनु.' : calculateGrade(total, 60);
+
+        thead += `<tr>
+            <td class="sticky-col">${idx + 1}</td>
+            <td class="sticky-col" style="left:40px; text-align:left; max-width:150px; overflow:hidden; text-overflow:ellipsis;">${esc(stu.name)}</td>
+            <td>${esc(String(stu.rollNo || ''))}</td>
+            <td><input type="checkbox" ${subData.absent ? 'checked' : ''} onchange="toggleAbsent('${stu.id}','${subId}', this.checked)" title="अनुपस्थित"></td>`;
+
+        for (let q = 1; q <= 26; q++) {
+            const maxM = getQuestionMaxMark(q);
+            const val = subData.qs[q];
+            const display = (val === null || val === undefined) ? '' : val;
+            const disabled = subData.absent ? 'disabled' : '';
+            thead += `<td><input class="q-input" type="number" min="0" max="${maxM}" step="1"
+                value="${display}" ${disabled}
+                onchange="updateMark('${stu.id}','${subId}',${q}, this)"
+                oninput="validateMark(this, ${maxM})"></td>`;
         }
-        try {
-            const { collection, getDocs } = window.firestoreOps;
-            const snap = await getDocs(collection(window.firebaseDB, "students"));
-            const loaded = [];
-            snap.forEach(docSnap => {
-                loaded.push({ id: docSnap.id, ...docSnap.data() });
-            });
-            if (loaded.length > 0) {
-                studentsData = loaded;
-                if (!silent) {
-                    alert(`Firebase से ${loaded.length} विद्यार्थियों का डेटा सफलतापूर्वक लोड हो गया!`);
-                }
-            } else {
-                if (!silent) {
-                    alert("Firebase 'students' कलेक्शन खाली है।");
-                }
-            }
-            refreshAllViews();
-        } catch (err) {
-            console.error(err);
-            if (!silent) {
-                alert("Firebase से डेटा लोड करने में त्रुटि: " + err.message);
-            }
-        }
-    }
-    window.loadStudentsFromFirebase = loadStudentsFromFirebase;
+        thead += `<td style="font-weight:700;">${subData.absent ? '—' : total}</td>
+            <td><span class="badge ${gradeBadgeClass(grade)}">${grade}</span></td></tr>`;
+    });
+    thead += `</tbody>`;
+    table.innerHTML = thead;
+}
 
-    async function saveMarksToFirebase() {
-        // Always save backup in LocalStorage too
-        localStorage.setItem('pratibha_parv_2026_data', JSON.stringify(studentsData));
-        
-        if (!window.firebaseDB) {
-            alert("✅ सभी अंक लोकल ब्राउज़र में सुरक्षित (Save) कर लिए गए हैं!
-(Firebase API जोड़ने के बाद यह सीधे Cloud में सेव होंगे)");
-            return;
-        }
-        try {
-            const { doc, setDoc } = window.firestoreOps;
-            for (const stu of studentsData) {
-                await setDoc(doc(window.firebaseDB, "students", stu.id), stu, { merge: true });
-            }
-            alert("✅ सभी विद्यार्थियों के प्रश्नवार अंक Firebase में सफलतापूर्वक अपडेट हो गए!");
-        } catch (err) {
-            console.error(err);
-            alert("Firebase में सेव करने में त्रुटि: " + err.message);
-        }
-    }
+function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
 
-    function addDemoStudent() {
-        const cls = document.getElementById('selectedClass').value;
-        const name = prompt(`कक्षा ${cls} के नए विद्यार्थी का नाम लिखें:`);
-        if (!name) return;
-        const fatherName = prompt("पिता का नाम लिखें:") || "";
-        const rollNo = prompt("रोल नंबर / अनुक्रमांक लिखें:") || String(Math.floor(100 + Math.random()*900));
-        const newStu = {
-            id: 'STU_' + Date.now(),
-            rollNo: rollNo,
-            class: cls,
-            name: name.trim(),
-            fatherName: fatherName.trim(),
-            marks: {}
-        };
-        ensureStudentMarks(newStu);
-        studentsData.push(newStu);
-        refreshAllViews();
-    }
+function validateMark(input, maxM) {
+    let v = parseFloat(input.value);
+    if (isNaN(v) || v < 0) { input.classList.add('invalid'); return; }
+    if (v > maxM) { input.value = maxM; input.classList.add('invalid'); }
+    else input.classList.remove('invalid');
+}
 
-    // =========================================================================
-    // 5. NAVIGATION & UI CONTROLS
-    // =========================================================================
-    function switchTab(tabId) {
-        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        document.getElementById('sec-' + tabId).classList.add('active');
-        event.target.classList.add('active');
-        refreshAllViews();
-    }
+function updateMark(stuId, subId, qNum, input) {
+    const stu = studentsData.find(s => s.id === stuId);
+    if (!stu) return;
+    ensureStudentMarks(stu);
+    const maxM = getQuestionMaxMark(qNum);
+    let v = input.value === '' ? null : Number(input.value);
+    if (v !== null && (isNaN(v) || v < 0)) v = 0;
+    if (v !== null && v > maxM) v = maxM;
+    stu.marks[subId].qs[qNum] = v;
+    // re-render totals only (lightweight)
+    renderMarksEntryTable();
+}
 
-    function onClassChange() {
-        const cls = document.getElementById('selectedClass').value;
-        const subSelect = document.getElementById('selectedSubject');
-        const subs = getSubjectsForClass(cls);
-        subSelect.innerHTML = subs.map(s => `<option value="${s.id}">${s.name} (पूर्णांक 60)</option>`).join('');
-        
-        // Sync parent class dropdown too
-        document.getElementById('parentClassSelect').value = cls;
-        refreshAllViews();
-    }
+function toggleAbsent(stuId, subId, isAbsent) {
+    const stu = studentsData.find(s => s.id === stuId);
+    if (!stu) return;
+    ensureStudentMarks(stu);
+    stu.marks[subId].absent = isAbsent;
+    renderMarksEntryTable();
+}
 
-    function refreshAllViews() {
-        renderMarksEntryTable();
-        renderPrapatra1();
-        renderPrapatra2();
-        renderPrapatra3();
-        populateParentStudentDropdown();
-    }
+// =========================================================================
+// PRAPATRA 1 - Student-wise overall
+// =========================================================================
+function renderPrapatra1() {
+    const cls = document.getElementById('selectedClass').value;
+    const school = document.getElementById('schoolName').value || '....................';
+    const dice = document.getElementById('diceCode').value || '....................';
+    const classStudents = studentsData.filter(s => String(s.class) === String(cls));
+    const subs = getSubjectsForClass(cls);
+    const grandMax = subs.length * 60;
+    const container = document.getElementById('prapatra1Container');
 
-    // =========================================================================
-    // 6. RENDER TAB 1: QUESTION-WISE MARKS ENTRY (Q1 to Q26)
-    // =========================================================================
-    function renderMarksEntryTable() {
-        const cls = document.getElementById('selectedClass').value;
-        const subId = document.getElementById('selectedSubject').value;
-        const classStudents = studentsData.filter(s => String(s.class) === String(cls));
-        const table = document.getElementById('marksEntryTable');
-
-        let thead = `<thead>
+    let html = `
+    <div class="sheet-header">
+        <div class="top-right">शैक्षिक मूल्यांकन प्रपत्र-1</div>
+        <h2>प्रतिभा पर्व सत्र 2026-27</h2>
+        <h3>विद्यार्थीवार जानकारी (कक्षा-${cls} के लिए शाला स्तर पर भरकर रखा जाने वाला प्रपत्र)</h3>
+    </div>
+    <div class="meta-line">
+        <span>कक्षा– ${cls}</span>
+        <span>शाला का नाम– ${esc(school)}</span>
+        <span>डाइस कोड– ${esc(dice)}</span>
+    </div>
+    <table class="official-table">
+        <thead>
             <tr>
                 <th rowspan="2">क्र.</th>
-                <th rowspan="2" style="min-width:140px;">विद्यार्थी का नाम</th>
-                <th rowspan="2">अनु.</th>
-                <th colspan="10" class="q-1">1 अंक के प्रश्न (10)</th>
-                <th colspan="6" class="q-2">2 अंक के प्रश्न (12)</th>
-                <th colspan="6" class="q-3">3 अंक के प्रश्न (18)</th>
-                <th colspan="4" class="q-5">5 अंक के प्रश्न (20)</th>
-                <th rowspan="2">योग<br>(60)</th>
-                <th rowspan="2">ग्रेड</th>
+                <th rowspan="2" style="min-width:110px;">विद्यार्थी का नाम</th>
+                <th rowspan="2" style="min-width:90px;">पिता का नाम</th>
+                ${subs.map(s => `<th colspan="2">${s.name}<br>(अ.अ.-60)</th>`).join('')}
+                <th colspan="2">महायोग<br>(अ.अ.-${grandMax})</th>
+                <th rowspan="2">समेकित<br>ग्रेड</th>
             </tr>
-            <tr>`;
-        for (let q = 1; q <= 26; q++) {
-            const clsQ = q <= 10 ? 'q-1' : q <= 16 ? 'q-2' : q <= 22 ? 'q-3' : 'q-5';
-            thead += `<th class="${clsQ}">Q${q}<br><small>(${getQuestionMaxMark(q)})</small></th>`;
-        }
-        thead += `</tr></thead><tbody>`;
+            <tr>
+                ${subs.map(() => `<th>प्राप्तांक</th><th>ग्रेड</th>`).join('')}
+                <th>कुल प्राप्तांक</th><th></th>
+            </tr>
+        </thead>
+        <tbody>`;
 
-        if (classStudents.length === 0) {
-            thead += `<tr><td colspan="31" style="padding:20px; color:#64748b;">इस कक्षा में कोई विद्यार्थी नहीं है। ऊपर "+ नया विद्यार्थी जोड़ें" या Firebase से लोड करें।</td></tr>`;
-        } else {
-            classStudents.forEach((stu, idx) => {
-                ensureStudentMarks(stu);
-                const subData = stu.marks[subId];
-                const total = subData.absent ? 0 : subData.q.reduce((a, b) => a + (Number(b) || 0), 0);
-                const grade = subData.absent ? 'अनु.' : calculateGrade(total, 60);
-
-                thead += `<tr>
-                    <td>${idx + 1}</td>
-                    <td style="text-align:left; font-weight:600;">${stu.name}<br><small style="color:#64748b;">पिता: ${stu.fatherName}</small></td>
-                    <td><input type="checkbox" ${subData.absent ? 'checked' : ''} onchange="toggleAbsent('${stu.id}', '${subId}', this.checked)"></td>`;
-                
-                for (let q = 0; q < 26; q++) {
-                    const maxM = getQuestionMaxMark(q + 1);
-                    const val = subData.absent ? '' : subData.q[q];
-                    thead += `<td>
-                        <input type="number" min="0" max="${maxM}" step="0.5"
-                            class="q-input"
-                            ${subData.absent ? 'disabled' : ''}
-                            value="${val}"
-                            onchange="updateQMark('${stu.id}', '${subId}', ${q}, this.value, ${maxM}, this)">
-                    </td>`;
-                }
-                thead += `<td style="font-weight:700; font-size:0.95rem;">${subData.absent ? 'Absent' : total}</td>
-                          <td style="font-weight:700;">${grade}</td>
-                </tr>`;
-            });
-        }
-        thead += `</tbody>`;
-        table.innerHTML = thead;
-    }
-
-    function updateQMark(stuId, subId, qIdx, val, maxM, inputEl) {
-        let num = parseFloat(val);
-        if (isNaN(num) || num < 0) num = 0;
-        if (num > maxM) {
-            alert(`प्रश्न ${qIdx + 1} का अधिकतम पूर्णांक ${maxM} है!`);
-            num = maxM;
-            inputEl.value = maxM;
-        }
-        const stu = studentsData.find(s => s.id === stuId);
-        if (stu) {
-            stu.marks[subId].q[qIdx] = num;
-            renderMarksEntryTable();
-        }
-    }
-
-    function toggleAbsent(stuId, subId, isAbsent) {
-        const stu = studentsData.find(s => s.id === stuId);
-        if (stu) {
-            stu.marks[subId].absent = isAbsent;
-            renderMarksEntryTable();
-        }
-    }
-
-    // =========================================================================
-    // 7. RENDER TAB 2: PRAPATRA - 1 (EXACT FORMAT AS IMAGE 1)
-    // =========================================================================
-    function renderPrapatra1() {
-        const cls = document.getElementById('selectedClass').value;
-        const schoolName = document.getElementById('schoolName').value;
-        const diceCode = document.getElementById('diceCode').value;
-        const subs = getSubjectsForClass(cls);
-        const classStudents = studentsData.filter(s => String(s.class) === String(cls));
-        const grandMax = subs.length * 60; // 240 for Class 3-5, 360 for Class 6-8
-
-        // Grade count summary for bottom table of Prapatra 1
-        const overallGradeCounts = { 'A+':0, 'A':0, 'B+':0, 'B':0, 'C+':0, 'C':0, 'D':0, 'E':0 };
-
-        let html = `
-        <div class="sheet-header">
-            <div class="top-right">शैक्षिक मूल्यांकन प्रपत्र–1</div>
-            <h2>प्रतिभा पर्व / अर्धवार्षिक मूल्यांकन सत्र 2026–27</h2>
-            <h3>विद्यार्थीवार जानकारी (कक्षा–${cls} के लिए शाला स्तर पर भरकर रखा जाने वाला प्रपत्र)*</h3>
-        </div>
-        <div class="meta-line">
-            <span>कक्षा– <u>&nbsp;&nbsp;${cls}&nbsp;&nbsp;</u></span>
-            <span>शाला का नाम– <u>&nbsp;&nbsp;${schoolName}&nbsp;&nbsp;</u></span>
-            <span>डाइस कोड– <u>&nbsp;&nbsp;${diceCode}&nbsp;&nbsp;</u></span>
-        </div>
-        <table class="official-table">
-            <thead>
-                <tr>
-                    <th rowspan="2">क्र.</th>
-                    <th rowspan="2">विद्यार्थी का नाम</th>
-                    <th rowspan="2">पिता का नाम</th>
-                    ${subs.map(s => `<th colspan="2">${s.name}<br>(अ.अं.-60)</th>`).join('')}
-                    <th>महायोग<br>(अ.अं.-${grandMax})</th>
-                    <th rowspan="2">समेकित<br>ग्रेड</th>
-                </tr>
-                <tr>
-                    ${subs.map(() => `<th>प्राप्तांक</th><th>ग्रेड</th>`).join('')}
-                    <th>कुल प्राप्तांक</th>
-                </tr>
-            </thead>
-            <tbody>`;
-
-        // Render students + blank rows up to at least 15 rows for clean official look
-        const totalRows = Math.max(classStudents.length, 15);
-        for (let i = 0; i < totalRows; i++) {
-            const stu = classStudents[i];
-            if (stu) {
-                ensureStudentMarks(stu);
-                let totalObt = 0;
-                let anyAbsent = false;
-                let subCells = '';
-
-                subs.forEach(s => {
-                    const mObj = stu.marks[s.id];
-                    if (mObj.absent) {
-                        anyAbsent = true;
-                        subCells += `<td style="color:red; font-weight:700;">Absent</td><td>-</td>`;
-                    } else {
-                        const subTot = mObj.q.reduce((a, b) => a + (Number(b) || 0), 0);
-                        totalObt += subTot;
-                        subCells += `<td>${subTot}</td><td>${calculateGrade(subTot, 60)}</td>`;
-                    }
-                });
-
-                const overallGrade = anyAbsent ? '-' : calculateGrade(totalObt, grandMax);
-                if (!anyAbsent && overallGradeCounts[overallGrade] !== undefined) {
-                    overallGradeCounts[overallGrade]++;
-                }
-
-                html += `<tr>
-                    <td>${i + 1}</td>
-                    <td style="text-align:left; font-weight:600;">${stu.name}</td>
-                    <td style="text-align:left;">${stu.fatherName}</td>
-                    ${subCells}
-                    <td style="font-weight:700;">${anyAbsent ? 'Absent' : totalObt}</td>
-                    <td style="font-weight:700;">${overallGrade}</td>
-                </tr>`;
+    classStudents.forEach((stu, idx) => {
+        ensureStudentMarks(stu);
+        let totalObt = 0;
+        let anyAbsent = false;
+        let subCells = '';
+        subs.forEach(s => {
+            const m = stu.marks[s.id];
+            if (m && m.absent) {
+                anyAbsent = true;
+                subCells += `<td style="color:#b91c1c;">अनु.</td><td>—</td>`;
             } else {
-                html += `<tr>
-                    <td>${i + 1}</td><td></td><td></td>
-                    ${subs.map(() => `<td></td><td></td>`).join('')}
-                    <td></td><td></td>
-                </tr>`;
+                const t = getSubjectTotal(m);
+                totalObt += t;
+                subCells += `<td>${t}</td><td>${calculateGrade(t, 60)}</td>`;
             }
+        });
+        const overallGrade = anyAbsent ? '—' : calculateGrade(totalObt, grandMax);
+        html += `<tr>
+            <td>${idx + 1}</td>
+            <td style="text-align:left;">${esc(stu.name)}</td>
+            <td style="text-align:left;">${esc(stu.fatherName)}</td>
+            ${subCells}
+            <td style="font-weight:700;">${anyAbsent ? '—' : totalObt}</td>
+            <td></td>
+            <td style="font-weight:700;">${overallGrade}</td>
+        </tr>`;
+    });
+
+    // Grade summary row at bottom of form (as in image)
+    const gradeCount = {};
+    GRADES_LIST.forEach(g => gradeCount[g] = 0);
+    classStudents.forEach(stu => {
+        ensureStudentMarks(stu);
+        let totalObt = 0, anyAbsent = false;
+        subs.forEach(s => {
+            const m = stu.marks[s.id];
+            if (m && m.absent) anyAbsent = true;
+            else totalObt += getSubjectTotal(m);
+        });
+        if (!anyAbsent) {
+            const g = calculateGrade(totalObt, grandMax);
+            if (gradeCount[g] !== undefined) gradeCount[g]++;
         }
+    });
 
-        html += `</tbody></table>
-
-        <!-- Bottom Grade Summary Box matching Image 1 -->
-        <table class="official-table" style="margin-top:12px;">
+    html += `</tbody></table>
+    <div style="margin-top:12px;">
+        <table class="official-table" style="width:auto; min-width:70%;">
             <tr>
-                <th rowspan="3" style="width:16%;">ग्रेडवार बच्चों की संख्या ➔</th>
-                <th>ग्रेड</th>
-                ${GRADES_LIST.map(g => `<th>${g}</th>`).join('')}
-            </tr>
-            <tr>
-                <th>प्राप्तांक (प्रतिशत)</th>
-                <td>85 से अधिक</td><td>75 - 84</td><td>66 - 74</td><td>56 - 65</td>
-                <td>51 - 55</td><td>46 - 50</td><td>33 - 45</td><td>33 से कम</td>
+                <th rowspan="2">ग्रेडवार बच्चों की संख्या</th>
+                <th>ग्रेड</th>${GRADES_LIST.map(g => `<th>${g}</th>`).join('')}
             </tr>
             <tr>
                 <th>ग्रेडवार छात्रों की संख्या</th>
-                ${GRADES_LIST.map(g => `<td style="font-weight:700;">${overallGradeCounts[g]}</td>`).join('')}
+                ${GRADES_LIST.map(g => `<td>${gradeCount[g] || 0}</td>`).join('')}
             </tr>
         </table>
+    </div>
+    <div style="font-size:0.75rem; margin-top:8px;">
+        <strong>नोट–</strong>
+        • अधिकतम अंक में छात्र द्वारा प्राप्त अंकों को भरा जाए।
+        • अनुपस्थित बच्चों के नाम के समक्ष लाल स्याही से Absent अंकित किया जाए तथा उन्हें किसी भी ग्रेड में न जोड़ा जाए।
+        • ग्रेडवार बच्चों की संख्या भरे जिसके आधार पर शैक्षिक मूल्यांकन प्रपत्र-2 भरा जाए।
+        • इस प्रपत्र को A-3 साइज में प्रिंट करें। यह प्रपत्र कक्षा-3 से 5 के लिए कक्षावार पृथक-पृथक उपयोग होगा।
+    </div>
+    <div class="sign-footer">
+        <span>सत्यापनकर्ता अधिकारी के हस्ताक्षर</span>
+        <span>प्रधानाध्यापक के हस्ताक्षर</span>
+        <span>कक्षा शिक्षक के हस्ताक्षर</span>
+    </div>`;
+    container.innerHTML = html;
+}
 
-        <div style="font-size:0.8rem; margin-top:8px;">
-            <strong>नोट:-</strong>
-            <ul style="margin:3px 0; padding-left:18px;">
-                <li>अधिकतम अंक में से छात्र द्वारा प्राप्त अंकों को भरा जाए।</li>
-                <li>अनुपस्थित बच्चों के नाम के समक्ष लाल स्याही से Absent अंकित किया जाए तथा उन्हें किसी भी ग्रेड में न जोड़ा जाए।</li>
-                <li>ग्रेडवार बच्चों की संख्या भरें जिसके आधार पर शैक्षिक मूल्यांकन प्रपत्र–2 भरा जाए।</li>
-            </ul>
-        </div>
+// =========================================================================
+// PRAPATRA 2 - Grade-wise count (classes 3-5 style, also works for 6-8)
+// =========================================================================
+function renderPrapatra2() {
+    const school = document.getElementById('schoolName').value || '....................';
+    const dice = document.getElementById('diceCode').value || '....................';
+    const container = document.getElementById('prapatra2Container');
+    const classesToShow = [3, 4, 5, 6, 7, 8];
 
-        <div class="sign-footer">
-            <span>सत्यापनकर्ता अधिकारी के हस्ताक्षर</span>
-            <span>प्रधानाध्यापक के हस्ताक्षर</span>
-            <span>कक्षा शिक्षक के हस्ताक्षर (${document.getElementById('teacherName').value})</span>
-        </div>`;
+    let html = `
+    <div class="sheet-header">
+        <h2>प्रतिभा पर्व 2026-27</h2>
+        <h3>शैक्षिक मूल्यांकन प्रपत्र-2 (कक्षा-3 से 8)</h3>
+    </div>
+    <div class="meta-line">
+        <span>शाला का नाम: ${esc(school)}</span>
+        <span>डाइस कोड: ${esc(dice)}</span>
+    </div>
+    <div class="meta-line" style="font-size:0.8rem;">
+        <span>जन शिक्षा केंद्र: ....................</span>
+        <span>विकास खंड: ....................</span>
+        <span>जिला: ....................</span>
+    </div>`;
 
-        document.getElementById('prapatra1Container').innerHTML = html;
-    }
+    classesToShow.forEach(c => {
+        const cStudents = studentsData.filter(s => parseInt(s.class) === c);
+        if (cStudents.length === 0 && (c > 5)) return; // skip empty higher if none, but show 3-5 always for form completeness
+        const subs = getSubjectsForClass(c);
+        const enrolled = cStudents.length;
+        let presentCount = 0;
 
-    // =========================================================================
-    // 8. RENDER TAB 3: PRAPATRA - 2 (EXACT FORMAT AS IMAGE 2)
-    // =========================================================================
-    function renderPrapatra2() {
-        const cls = parseInt(document.getElementById('selectedClass').value);
-        const groupClasses = cls <= 5 ? [3, 4, 5] : [6, 7, 8];
-        const groupLabel = cls <= 5 ? 'कक्षा–3 से 5' : 'कक्षा–6 से 8';
+        const subGradeMap = {};
+        subs.forEach(s => {
+            subGradeMap[s.id] = {};
+            GRADES_LIST.forEach(g => subGradeMap[s.id][g] = 0);
+        });
+        const overallMap = {};
+        GRADES_LIST.forEach(g => overallMap[g] = 0);
 
-        let html = `
-        <div class="sheet-header">
-            <h2>प्रतिभा पर्व / अर्धवार्षिक मूल्यांकन 2026–27</h2>
-            <h3>शैक्षिक मूल्यांकन प्रपत्र–2 (${groupLabel})</h3>
-        </div>
-        <div class="meta-line">
-            <span>शाला का नाम: <u>${document.getElementById('schoolName').value}</u></span>
-            <span>डाइस कोड: <u>${document.getElementById('diceCode').value}</u></span>
-        </div>
-        <div class="meta-line">
-            <span>जन शिक्षा केंद्र: <u>${document.getElementById('janShiksha').value}</u></span>
-            <span>विकास खंड / जिला: <u>${document.getElementById('blockDist').value}</u></span>
-        </div>`;
-
-        groupClasses.forEach(c => {
-            const subs = getSubjectsForClass(c);
-            const grandMax = subs.length * 60;
-            const cStudents = studentsData.filter(s => parseInt(s.class) === c);
-            const enrolled = cStudents.length;
-            
-            // Calculate present count (students not absent in all subjects)
-            let presentCount = 0;
-            const subGradeMap = {};
-            subs.forEach(s => subGradeMap[s.id] = { 'A+':0, 'A':0, 'B+':0, 'B':0, 'C+':0, 'C':0, 'D':0, 'E':0 });
-            const overallMap = { 'A+':0, 'A':0, 'B+':0, 'B':0, 'C+':0, 'C':0, 'D':0, 'E':0 };
-
-            cStudents.forEach(stu => {
-                ensureStudentMarks(stu);
-                let totalObt = 0;
-                let anyAbsent = false;
-                subs.forEach(s => {
-                    const mObj = stu.marks[s.id];
-                    if (mObj.absent) {
-                        anyAbsent = true;
-                    } else {
-                        const subTot = mObj.q.reduce((a, b) => a + (Number(b) || 0), 0);
-                        totalObt += subTot;
-                        const g = calculateGrade(subTot, 60);
-                        subGradeMap[s.id][g]++;
-                    }
-                });
-                if (!anyAbsent) {
-                    presentCount++;
-                    const ovG = calculateGrade(totalObt, grandMax);
-                    overallMap[ovG]++;
+        cStudents.forEach(stu => {
+            ensureStudentMarks(stu);
+            let totalObt = 0, anyAbsent = false;
+            subs.forEach(s => {
+                const m = stu.marks[s.id];
+                if (m && m.absent) {
+                    anyAbsent = true;
+                } else {
+                    const t = getSubjectTotal(m);
+                    totalObt += t;
+                    const g = calculateGrade(t, 60);
+                    if (subGradeMap[s.id][g] !== undefined) subGradeMap[s.id][g]++;
                 }
             });
-
-            html += `
-            <div style="margin-top:14px;">
-                <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.9rem; margin-bottom:4px;">
-                    <span>कक्षा - ${c}</span>
-                    <span>दर्ज संख्या: <u>&nbsp;&nbsp;${enrolled}&nbsp;&nbsp;</u></span>
-                    <span>मूल्यांकन में उपस्थित बच्चों की संख्या: <u>&nbsp;&nbsp;${presentCount}&nbsp;&nbsp;</u></span>
-                </div>
-                <table class="official-table">
-                    <thead>
-                        <tr>
-                            <th rowspan="2" style="width:28%; text-align:left;">विषय</th>
-                            <th colspan="8">ग्रेडवार छात्रों की संख्या</th>
-                        </tr>
-                        <tr>
-                            ${GRADES_LIST.map(g => `<th>${g}</th>`).join('')}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${subs.map(s => `
-                            <tr>
-                                <td style="text-align:left; font-weight:600;">${s.name}</td>
-                                ${GRADES_LIST.map(g => `<td>${subGradeMap[s.id][g]}</td>`).join('')}
-                            </tr>
-                        `).join('')}
-                        <tr style="font-weight:700; background:#f8fafc !important;">
-                            <td style="text-align:left;">कक्षा के समस्त बच्चों का ओवर-ऑल ग्रेड</td>
-                            ${GRADES_LIST.map(g => `<td>${overallMap[g]}</td>`).join('')}
-                        </tr>
-                    </tbody>
-                </table>
-                <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:600; margin-top:14px; margin-bottom:8px;">
-                    <span>कक्षा शिक्षक का नाम: ........................................</span>
-                    <span>हस्ताक्षर: ........................................</span>
-                </div>
-            </div>`;
-        });
-
-        html += `
-        <div class="sign-footer" style="margin-top:24px;">
-            <span>सत्यापनकर्ता अधिकारी का नाम व हस्ताक्षर</span>
-            <span>प्रधानाध्यापक के हस्ताक्षर व पदमुद्रा</span>
-        </div>
-        <div style="font-size:0.8rem; margin-top:6px;">
-            <strong>नोट–</strong> यह प्रपत्र शैक्षिक मूल्यांकन प्रपत्र–1 के आधार पर दो प्रतियों में तैयार किया जाए।
-        </div>`;
-
-        document.getElementById('prapatra2Container').innerHTML = html;
-    }
-
-    // =========================================================================
-    // 9. RENDER TAB 4: PRAPATRA - 3 (ITEMWISE ANALYSIS AS IMAGE 3)
-    // =========================================================================
-    function renderPrapatra3() {
-        const cls = document.getElementById('selectedClass').value;
-        const subSelect = document.getElementById('selectedSubject');
-        const subId = subSelect.value;
-        const subName = subSelect.options[subSelect.selectedIndex]?.text || '';
-        const classStudents = studentsData.filter(s => String(s.class) === String(cls));
-
-        // Question-wise correct/full-score count
-        const qCorrectCounts = Array(26).fill(0);
-
-        let html = `
-        <div class="sheet-header">
-            <div class="top-right">प्रपत्र–3 (कक्षा–3 से 8 हेतु)</div>
-            <h2>प्रतिभा पर्व / अर्धवार्षिक मूल्यांकन सत्र 2026–27</h2>
-            <h3>उत्तरपुस्तिकाओं का प्रश्नवार विश्लेषण (Itemwise Analysis Format)</h3>
-        </div>
-        <table class="official-table" style="margin-bottom:8px;">
-            <tr>
-                <td style="text-align:left; font-weight:700;">शाला का नाम– ${document.getElementById('schoolName').value}</td>
-                <td style="text-align:left; font-weight:700;">डाइस कोड– ${document.getElementById('diceCode').value}</td>
-                <td style="text-align:left; font-weight:700;">कक्षा– ${cls}</td>
-                <td style="text-align:left; font-weight:700;">विषय– ${subName}</td>
-            </tr>
-        </table>
-
-        <table class="official-table" style="font-size:0.78rem;">
-            <thead>
-                <tr>
-                    <th rowspan="2">क्र.</th>
-                    <th rowspan="2" style="min-width:130px;">प्रश्न क्र. ➔<br>छात्र का नाम ⬇</th>
-                    ${Array.from({length: 26}, (_, i) => `<th>${i + 1}</th>`).join('')}
-                    <th style="width:90px;">छात्रवार सही हल किए गए प्रश्नों की कुल संख्या</th>
-                </tr>
-            </thead>
-            <tbody>`;
-
-        const totalRows = Math.max(classStudents.length, 15);
-        for (let i = 0; i < totalRows; i++) {
-            const stu = classStudents[i];
-            if (stu) {
-                ensureStudentMarks(stu);
-                const mObj = stu.marks[subId];
-                let studentCorrectCount = 0;
-                let cells = '';
-
-                for (let q = 0; q < 26; q++) {
-                    if (mObj.absent) {
-                        cells += `<td>-</td>`;
-                    } else {
-                        const score = Number(mObj.q[q]) || 0;
-                        // Consider solved/correct if student scored > 0 (or full marks; showing obtained marks & tick)
-                        const isCorrect = score > 0;
-                        if (isCorrect) {
-                            studentCorrectCount++;
-                            qCorrectCounts[q]++;
-                        }
-                        cells += `<td>${isCorrect ? '✓' : '✗'}<br><small>(${score})</small></td>`;
-                    }
-                }
-
-                html += `<tr>
-                    <td>${i + 1}</td>
-                    <td style="text-align:left; font-weight:600;">${stu.name}</td>
-                    ${cells}
-                    <td style="font-weight:700;">${mObj.absent ? 'Absent' : studentCorrectCount}</td>
-                </tr>`;
-            } else {
-                html += `<tr>
-                    <td>${i + 1}</td><td></td>
-                    ${Array.from({length: 26}, () => `<td></td>`).join('')}
-                    <td></td>
-                </tr>`;
+            if (!anyAbsent) {
+                presentCount++;
+                const ovG = calculateGrade(totalObt, subs.length * 60);
+                if (overallMap[ovG] !== undefined) overallMap[ovG]++;
             }
-        }
-
-        html += `
-            <tr style="font-weight:700; background:#f1f5f9 !important;">
-                <td colspan="2">प्रश्नवार सही उत्तर / हल करने वाले बच्चों की कुल संख्या</td>
-                ${qCorrectCounts.map(c => `<td>${c}</td>`).join('')}
-                <td>-</td>
-            </tr>
-            </tbody>
-        </table>
-        <div style="font-size:0.78rem; margin-top:6px;">
-            <strong>नोट:</strong> प्रत्येक विद्यार्थी के नाम के सामने प्रश्न क्र. 1 से 26 तक सही उत्तर पर (✓) एवं गलत उत्तर पर क्रॉस (✗) तथा कोष्ठक में प्राप्त अंक प्रदर्शित हैं।
-        </div>
-        <div class="sign-footer" style="margin-top:24px;">
-            <span>विषय शिक्षक का नाम व हस्ताक्षर</span>
-            <span>प्रधानाध्यापक के हस्ताक्षर व पदमुद्रा</span>
-        </div>`;
-
-        document.getElementById('prapatra3Container').innerHTML = html;
-    }
-
-    // =========================================================================
-    // 10. RENDER TAB 5: PARENT RESULT PORTAL & REPORT CARD
-    // =========================================================================
-    function populateParentStudentDropdown() {
-        const cls = document.getElementById('parentClassSelect').value;
-        const list = studentsData.filter(s => String(s.class) === String(cls));
-        const sel = document.getElementById('parentStudentSelect');
-        if (list.length === 0) {
-            sel.innerHTML = `<option value="">इस कक्षा में कोई विद्यार्थी नहीं है</option>`;
-            document.getElementById('parentResultContainer').innerHTML = `<p style="text-align:center; color:#64748b;">कोई रिकॉर्ड उपलब्ध नहीं।</p>`;
-            return;
-        }
-        sel.innerHTML = list.map(s => `<option value="${s.id}">${s.name} (पिता: ${s.fatherName} | रोल नं: ${s.rollNo})</option>`).join('');
-        renderParentResultCard();
-    }
-
-    function searchParentStudent() {
-        const q = document.getElementById('parentSearchInput').value.trim().toLowerCase();
-        if (!q) return;
-        const found = studentsData.find(s => s.name.toLowerCase().includes(q) || String(s.rollNo).toLowerCase() === q);
-        if (found) {
-            document.getElementById('parentClassSelect').value = found.class;
-            populateParentStudentDropdown();
-            document.getElementById('parentStudentSelect').value = found.id;
-            renderParentResultCard();
-        }
-    }
-
-    function renderParentResultCard() {
-        const stuId = document.getElementById('parentStudentSelect').value;
-        const stu = studentsData.find(s => s.id === stuId);
-        if (!stu) return;
-
-        ensureStudentMarks(stu);
-        const subs = getSubjectsForClass(stu.class);
-        const grandMax = subs.length * 60;
-        let grandTotal = 0;
-        let anyAbsent = false;
-
-        let rowsHtml = '';
-        subs.forEach((s, idx) => {
-            const mObj = stu.marks[s.id];
-            const subTot = mObj.absent ? 0 : mObj.q.reduce((a, b) => a + (Number(b) || 0), 0);
-            if (mObj.absent) anyAbsent = true;
-            grandTotal += subTot;
-            const grd = mObj.absent ? 'अनुपस्थित' : calculateGrade(subTot, 60);
-
-            rowsHtml += `<tr>
-                <td>${idx + 1}</td>
-                <td style="text-align:left; font-weight:600;">${s.name}</td>
-                <td>60</td>
-                <td style="font-weight:700;">${mObj.absent ? 'Absent' : subTot}</td>
-                <td style="font-weight:700; color:#1e3a8a;">${grd}</td>
-            </tr>`;
         });
 
-        const percentage = anyAbsent ? '-' : ((grandTotal / grandMax) * 100).toFixed(2) + '%';
-        const overallGrade = anyAbsent ? '-' : calculateGrade(grandTotal, grandMax);
-
-        const cardHtml = `
-        <div class="result-card print-sheet">
-            <div style="text-align:center; border-bottom:2px solid #1e3a8a; padding-bottom:10px; margin-bottom:14px;">
-                <div style="font-size:0.85rem; font-weight:700; color:#0f766e;">स्कूल शिक्षा विभाग, मध्यप्रदेश शासन</div>
-                <h2 style="margin:4px 0; color:#1e3a8a;">${document.getElementById('schoolName').value}</h2>
-                <div style="font-size:0.85rem;">डाइस कोड: ${document.getElementById('diceCode').value} | जन शिक्षा केंद्र: ${document.getElementById('janShiksha').value}</div>
-                <div style="display:inline-block; background:#1e3a8a; color:white; padding:4px 16px; border-radius:20px; font-weight:700; margin-top:8px; font-size:0.95rem;">
-                    अर्धवार्षिक परीक्षा / प्रतिभा पर्व प्रगति पत्रक (सत्र 2026–27)
-                </div>
+        html += `
+        <div style="margin-top:14px; page-break-inside:avoid;">
+            <div style="display:flex; justify-content:space-between; font-weight:700; font-size:0.88rem; margin-bottom:4px; flex-wrap:wrap; gap:6px;">
+                <span>कक्षा - ${c}</span>
+                <span>दर्ज संख्या: <u>&nbsp;&nbsp;${enrolled}&nbsp;&nbsp;</u></span>
+                <span>मूल्यांकन में उपस्थित बच्चों की संख्या: <u>&nbsp;&nbsp;${presentCount}&nbsp;&nbsp;</u></span>
             </div>
-
-            <table style="width:100%; border:none; margin-bottom:14px; font-size:0.92rem;">
-                <tr>
-                    <td style="border:none; text-align:left; padding:4px;"><strong>विद्यार्थी का नाम:</strong> ${stu.name}</td>
-                    <td style="border:none; text-align:left; padding:4px;"><strong>कक्षा:</strong> कक्षा - ${stu.class}</td>
-                </tr>
-                <tr>
-                    <td style="border:none; text-align:left; padding:4px;"><strong>पिता का नाम:</strong> ${stu.fatherName}</td>
-                    <td style="border:none; text-align:left; padding:4px;"><strong>रोल नंबर / ID:</strong> ${stu.rollNo}</td>
-                </tr>
-            </table>
-
             <table class="official-table">
                 <thead>
                     <tr>
-                        <th>क्र.</th>
-                        <th style="text-align:left;">विषय का नाम</th>
-                        <th>पूर्णांक</th>
-                        <th>प्राप्तांक</th>
-                        <th>ग्रेड</th>
+                        <th rowspan="2" style="width:26%; text-align:left;">विषय</th>
+                        <th colspan="8">ग्रेडवार छात्रों की संख्या</th>
                     </tr>
+                    <tr>${GRADES_LIST.map(g => `<th>${g}</th>`).join('')}</tr>
                 </thead>
                 <tbody>
-                    ${rowsHtml}
-                    <tr style="background:#eff6ff !important; font-weight:700; font-size:0.95rem;">
-                        <td colspan="2" style="text-align:right;">महायोग (कुल प्राप्तांक)</td>
-                        <td>${grandMax}</td>
-                        <td>${anyAbsent ? 'Absent' : grandTotal}</td>
-                        <td>${overallGrade}</td>
+                    ${subs.map(s => `
+                        <tr>
+                            <td style="text-align:left; font-weight:600;">${s.name}</td>
+                            ${GRADES_LIST.map(g => `<td>${subGradeMap[s.id][g]}</td>`).join('')}
+                        </tr>`).join('')}
+                    <tr style="font-weight:700; background:#f8fafc !important;">
+                        <td style="text-align:left;">कक्षा के समस्त बच्चों का ओवर-ऑल ग्रेड</td>
+                        ${GRADES_LIST.map(g => `<td>${overallMap[g]}</td>`).join('')}
                     </tr>
                 </tbody>
             </table>
-
-            <div style="display:flex; justify-content:space-between; background:#f8fafc; border:1px solid #cbd5e1; padding:10px 14px; border-radius:6px; margin-top:12px; font-weight:700;">
-                <span>कुल प्रतिशत: ${percentage}</span>
-                <span>समेकित ग्रेड: ${overallGrade}</span>
-                <span>परीक्षाफल: ${anyAbsent ? 'अपूर्ण' : (overallGrade === 'E' ? 'सुधार आवश्यक' : 'उत्तीर्ण')}</span>
-            </div>
-
-            <!-- Grade Reference Mini Table -->
-            <div style="margin-top:12px; font-size:0.76rem; color:#334155;">
-                <strong>ग्रेडिंग प्रणाली (पूर्णांक 60 प्रति विषय):</strong>
-                A+ (51-60) | A (45-50) | B+ (40-44) | B (34-39) | C+ (31-33) | C (28-30) | D (20-27) | E (0-19)
-            </div>
-
-            <div class="sign-footer" style="margin-top:42px;">
-                <span>अभिभावक के हस्ताक्षर</span>
-                <span>कक्षा शिक्षक के हस्ताक्षर</span>
-                <span>प्रधानाध्यापक (पदमुद्रा सहित)</span>
+            <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:600; margin-top:10px;">
+                <span>कक्षा शिक्षक का नाम: ........................................</span>
+                <span>हस्ताक्षर: ........................................</span>
             </div>
         </div>`;
+    });
 
-        document.getElementById('parentResultContainer').innerHTML = cardHtml;
-    }
+    html += `
+    <div class="sign-footer" style="margin-top:22px;">
+        <span>सत्यापनकर्ता अधिकारी का नाम व हस्ताक्षर</span>
+        <span>प्रधानाध्यापक के हस्ताक्षर व पदमुद्रा</span>
+    </div>
+    <div style="font-size:0.78rem; margin-top:6px;">
+        <strong>नोट–</strong> यह प्रपत्र शैक्षिक मूल्यांकन प्रपत्र-1 के आधार पर दो प्रतियों में तैयार किया जाए।
+    </div>`;
+    container.innerHTML = html;
+}
 
-    // =========================================================================
-    // 11. PRINT HELPER (SUPPORTS LANDSCAPE FOR PRAPATRA 1 & 3, PORTRAIT FOR 2 & PARENT)
-    // =========================================================================
-    function printSection(sectionId, orientation) {
-        document.querySelectorAll('.section').forEach(s => s.classList.remove('print-active'));
-        document.getElementById(sectionId).classList.add('print-active');
-        
-        // Inject dynamic @page orientation style
-        let styleEl = document.getElementById('dynamicPrintStyle');
-        if (!styleEl) {
-            styleEl = document.createElement('style');
-            styleEl.id = 'dynamicPrintStyle';
-            document.head.appendChild(styleEl);
+// =========================================================================
+// PRAPATRA 3 - Itemwise (✓ / obtained marks + totals)
+// =========================================================================
+function renderPrapatra3() {
+    const cls = document.getElementById('selectedClass').value;
+    const subId = document.getElementById('selectedSubject').value;
+    const subName = (getSubjectsForClass(cls).find(s => s.id === subId) || {}).name || subId;
+    const school = document.getElementById('schoolName').value || '....................';
+    const dice = document.getElementById('diceCode').value || '....................';
+    const classStudents = studentsData.filter(s => String(s.class) === String(cls));
+    const container = document.getElementById('prapatra3Container');
+
+    // Count correct (full marks) per question
+    const correctCount = Array(27).fill(0);
+    classStudents.forEach(stu => {
+        ensureStudentMarks(stu);
+        const m = stu.marks[subId];
+        if (!m || m.absent) return;
+        for (let q = 1; q <= 26; q++) {
+            const maxM = getQuestionMaxMark(q);
+            const v = m.qs[q];
+            if (v !== null && v !== undefined && Number(v) >= maxM) correctCount[q]++;
         }
-        styleEl.innerHTML = `@media print { @page { size: A4 ${orientation}; margin: 8mm; } }`;
-        window.print();
-    }
+    });
 
-    // Initialize on load
-    window.onload = function() {
-        const saved = localStorage.getItem('pratibha_parv_2026_data');
-        if (saved) {
-            try { studentsData = JSON.parse(saved); } catch(e) {}
+    let html = `
+    <div class="sheet-header">
+        <div class="top-right">प्रपत्र-3 (कक्षा-3, 5 व 8 हेतु)</div>
+        <h2>प्रतिभा पर्व सत्र 2026-27</h2>
+        <h3>उत्तरपुस्तिकाओं का प्रश्नवार विश्लेषण (Itemwise Analysis format)</h3>
+    </div>
+    <div class="meta-line">
+        <span>शाला का नाम– ${esc(school)}</span>
+        <span>डाइस कोड– ${esc(dice)}</span>
+        <span>कक्षा– ${cls}</span>
+        <span>विषय– ${esc(subName)}</span>
+    </div>
+    <table class="official-table">
+        <thead>
+            <tr>
+                <th rowspan="2">क्र.</th>
+                <th rowspan="2" style="min-width:100px;">छात्र का नाम</th>
+                ${Array.from({length:26}, (_,i) => `<th>${i+1}</th>`).join('')}
+                <th rowspan="2">छात्रवार सही हल किए गए प्रश्नों की कुल संख्या</th>
+            </tr>
+        </thead>
+        <tbody>`;
+
+    classStudents.forEach((stu, idx) => {
+        ensureStudentMarks(stu);
+        const m = stu.marks[subId];
+        let correctQs = 0;
+        let cells = '';
+        if (m && m.absent) {
+            cells = Array(26).fill('<td style="color:#b91c1c;">अनु.</td>').join('');
+        } else {
+            for (let q = 1; q <= 26; q++) {
+                const maxM = getQuestionMaxMark(q);
+                const v = m ? m.qs[q] : null;
+                if (v === null || v === undefined || v === '') {
+                    cells += '<td></td>';
+                } else if (Number(v) >= maxM) {
+                    cells += '<td>✓</td>';
+                    correctQs++;
+                } else if (Number(v) > 0) {
+                    cells += `<td>${v}</td>`; // partial
+                } else {
+                    cells += '<td>✗</td>';
+                }
+            }
+        }
+        html += `<tr>
+            <td>${idx + 1}</td>
+            <td style="text-align:left;">${esc(stu.name)}</td>
+            ${cells}
+            <td style="font-weight:700;">${m && m.absent ? '—' : correctQs}</td>
+        </tr>`;
+    });
+
+    // Bottom row: question-wise correct count
+    html += `<tr style="font-weight:700; background:#f1f5f9 !important;">
+        <td colspan="2" style="text-align:left;">प्रश्नवार सही उत्तर/हल करने वाले बच्चों की कुल संख्या</td>
+        ${Array.from({length:26}, (_,i) => `<td>${correctCount[i+1]}</td>`).join('')}
+        <td></td>
+    </tr></tbody></table>
+    <div style="font-size:0.75rem; margin-top:8px;">
+        <strong>नोट</strong><br>
+        1. इस प्रपत्र का उपयोग कक्षा-3, 5 एवं 8 हेतु किया जाए।<br>
+        2. प्रत्येक विद्यार्थी के नाम के सामने प्रश्न क्र.1 से 26 तक खाने दिये गये हैं। प्रश्नवार विद्यार्थी द्वारा सही उत्तर लिखने पर सही का निशान (✓) एवं गलत उत्तर लिखने पर क्रास का निशान (✗) का निशान लगाएं। (आंशिक अंक भी दर्शाए जा सकते हैं)
+    </div>
+    <div class="sign-footer">
+        <span>विषय शिक्षक का नाम व हस्ताक्षर</span>
+        <span>प्रधानाध्यापक के हस्ताक्षर व पदमुद्रा</span>
+    </div>`;
+    container.innerHTML = html;
+}
+
+// =========================================================================
+// PARENT RESULT CARD
+// =========================================================================
+function populateParentStudentDropdown() {
+    const cls = document.getElementById('parentClassSelect').value;
+    const sel = document.getElementById('parentStudentSelect');
+    const list = studentsData.filter(s => String(s.class) === String(cls));
+    sel.innerHTML = list.length
+        ? list.map(s => `<option value="${s.id}">${esc(s.name)} (रोल: ${esc(String(s.rollNo||''))})</option>`).join('')
+        : '<option value="">— कोई विद्यार्थी नहीं —</option>';
+    renderParentResultCard();
+}
+
+function searchParentStudent() {
+    const q = (document.getElementById('parentSearchInput').value || '').trim().toLowerCase();
+    if (!q) return;
+    const found = studentsData.find(s =>
+        (s.name || '').toLowerCase().includes(q) ||
+        String(s.rollNo || '').toLowerCase() === q ||
+        (s.id || '').toLowerCase() === q
+    );
+    if (found) {
+        document.getElementById('parentClassSelect').value = found.class;
+        populateParentStudentDropdown();
+        document.getElementById('parentStudentSelect').value = found.id;
+        renderParentResultCard();
+    }
+}
+
+function renderParentResultCard() {
+    const stuId = document.getElementById('parentStudentSelect').value;
+    const container = document.getElementById('parentResultContainer');
+    const school = document.getElementById('schoolName').value || 'GMS HARIPURA';
+    if (!stuId) {
+        container.innerHTML = '<p style="text-align:center;color:#64748b;padding:30px;">विद्यार्थी चुनें</p>';
+        return;
+    }
+    const stu = studentsData.find(s => s.id === stuId);
+    if (!stu) return;
+    ensureStudentMarks(stu);
+    const subs = getSubjectsForClass(stu.class);
+    const grandMax = subs.length * 60;
+    let grandTotal = 0, anyAbsent = false;
+
+    let rows = subs.map(s => {
+        const m = stu.marks[s.id];
+        if (m && m.absent) {
+            anyAbsent = true;
+            return `<tr><td style="text-align:left;">${s.name}</td><td>अनुपस्थित</td><td>—</td><td>60</td></tr>`;
+        }
+        const t = getSubjectTotal(m);
+        grandTotal += t;
+        const g = calculateGrade(t, 60);
+        return `<tr>
+            <td style="text-align:left; font-weight:600;">${s.name}</td>
+            <td style="font-weight:700;">${t}</td>
+            <td><span class="badge ${gradeBadgeClass(g)}">${g}</span></td>
+            <td>60</td>
+        </tr>`;
+    }).join('');
+
+    const overallGrade = anyAbsent ? '—' : calculateGrade(grandTotal, grandMax);
+
+    container.innerHTML = `
+    <div class="result-card">
+        <div style="text-align:center; border-bottom:2px solid #1e3a8a; padding-bottom:10px; margin-bottom:14px;">
+            <div style="font-size:0.9rem; font-weight:700; color:#1e3a8a;">प्रतिभा पर्व सत्र 2026-27 · अर्धवार्षिक परीक्षा</div>
+            <div style="font-size:1.2rem; font-weight:800; margin-top:4px;">${esc(school)}</div>
+            <div style="font-size:0.85rem; color:#475569;">अभिभावक रिजल्ट कार्ड</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; margin-bottom:14px; font-size:0.92rem;">
+            <div><strong>विद्यार्थी का नाम:</strong> ${esc(stu.name)}</div>
+            <div><strong>पिता का नाम:</strong> ${esc(stu.fatherName || '—')}</div>
+            <div><strong>कक्षा:</strong> ${esc(stu.class)}</div>
+            <div><strong>अनुक्रमांक / रोल:</strong> ${esc(String(stu.rollNo || '—'))}</div>
+        </div>
+        <table class="official-table" style="width:100%;">
+            <thead>
+                <tr>
+                    <th style="text-align:left;">विषय</th>
+                    <th>प्राप्तांक</th>
+                    <th>ग्रेड</th>
+                    <th>पूर्णांक</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${rows}
+                <tr style="font-weight:800; background:#eff6ff !important;">
+                    <td style="text-align:left;">कुल योग</td>
+                    <td>${anyAbsent ? '—' : grandTotal}</td>
+                    <td><span class="badge ${gradeBadgeClass(overallGrade)}" style="font-size:0.95rem;">${overallGrade}</span></td>
+                    <td>${grandMax}</td>
+                </tr>
+            </tbody>
+        </table>
+        <div style="margin-top:16px; font-size:0.8rem; color:#475569;">
+            <strong>ग्रेड स्केल (60 अंक):</strong>
+            A+ (51-60) · A (45-50) · B+ (40-44) · B (34-39) · C+ (31-33) · C (28-30) · D (20-27) · E (0-19)
+        </div>
+        <div class="sign-footer" style="margin-top:28px;">
+            <span>कक्षा शिक्षक</span>
+            <span>प्रधानाध्यापक</span>
+        </div>
+    </div>`;
+}
+
+// =========================================================================
+// PRINT
+// =========================================================================
+function printSection(sectionId, orientation) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('print-active'));
+    const sec = document.getElementById(sectionId);
+    if (sec) sec.classList.add('print-active');
+
+    let styleEl = document.getElementById('dynamicPrintStyle');
+    if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'dynamicPrintStyle';
+        document.head.appendChild(styleEl);
+    }
+    const size = sectionId === 'sec-prapatra1' || sectionId === 'sec-prapatra3' ? 'A4' : 'A4';
+    styleEl.innerHTML = `@media print { @page { size: ${size} ${orientation}; margin: 8mm; } }`;
+    window.print();
+}
+
+// =========================================================================
+// INIT
+// =========================================================================
+window.addEventListener('load', function() {
+    // Wait a bit for firebase-config.js
+    setTimeout(function() {
+        if (typeof db !== 'undefined') {
+            setStatus('Firebase कनेक्टेड। डेटा लोड हो रहा है...', '');
+            loadStudentsFromFirebase();
+        } else {
+            setStatus('Firebase कॉन्फ़िग लोड नहीं हुआ। firebase-config.js चेक करें।', 'err');
+            const saved = localStorage.getItem('pratibha_parv_2026_data');
+            if (saved) {
+                try {
+                    studentsData = JSON.parse(saved);
+                    studentsData.forEach(ensureStudentMarks);
+                    document.getElementById('studentCount').textContent = 'लोकल: ' + studentsData.length;
+                    refreshAllViews();
+                } catch (e) {}
+            }
         }
         onClassChange();
-    };
+    }, 400);
+});
 </script>
 </body>
 </html>
