@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#14213d" />
+  <title>शैक्षणिक अंकन प्रपत्र | जिला मंदसौर</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script defer src="firebase-config.js"></script>
+
+  <style>
+    :root {
+      --ink: #14213d; --ink-soft: #3d4a63; --muted: #6b7690;
+      --teal: #0f766e; --teal-dark: #0b5a54; --saffron: #e8890c; --green: #16794a; --red: #b42318;
+      --bg: #eef1f6; --card: #fff; --line: #dde3ee; --tint: #f5f7fb; --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: "Mukta", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--ink); min-height: 100vh; line-height: 1.5; font-size: 16px;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+    .hidden { display: none !important; }
+    :focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+
+    .topbar { background: var(--ink); color: #fff; padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px; border-bottom: 4px solid var(--saffron); }
+    .topbar-inner { max-width: 1200px; margin: 0 auto; }
+    .topbar h1 { font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
+    .topbar p { font-size: .88rem; color: #b9c4dc; font-weight: 600; }
+
+    .container { max-width: 1200px; margin: 16px auto 0; padding: 0 12px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border-radius: var(--radius); padding: 16px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(20,33,61,.04); }
+    .card h2 { font-size: 1.1rem; margin-bottom: 4px; }
+    .hint { font-size: .9rem; color: var(--muted); }
+
+    label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; color: var(--ink-soft); }
+    input, select, textarea { font: inherit; color: var(--ink); }
+    .fld { width: 100%; min-height: 46px; padding: 9px 12px; border: 1.5px solid #c8d1e2; border-radius: 10px; font-size: 1rem; background: #fff; }
+    .fld:focus { border-color: var(--teal); outline: 3px solid rgba(15,118,110,.2); outline-offset: 0; }
+    .grid { display: grid; grid-template-columns: 1fr; gap: 10px 12px; margin-top: 12px; }
+    @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 980px) { .grid.g3 { grid-template-columns: repeat(3, 1fr); } }
+    .req::after { content: " *"; color: var(--red); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 10px; padding: 10px 14px; min-height: 44px;
+      font: inherit; font-size: .98rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .55; cursor: not-allowed; }
+    .btn-sm { min-height: 38px; padding: 6px 12px; font-size: .88rem; border-radius: 999px; }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-light { background: #e9edf5; color: var(--ink); }
+    .btn-danger { background: #fde4e1; color: #9a1c12; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    .msg { margin-top: 12px; border-radius: 10px; padding: 9px 12px; font-size: .95rem; font-weight: 600; background: var(--tint); color: var(--ink-soft); white-space: pre-line; }
+    .msg:empty { display: none; }
+    .msg.ok { background: #dcf5e7; color: #0f5f38; }
+    .msg.err { background: #fde4e1; color: #9a1c12; }
+    .msg.warn { background: #fdf0dc; color: #8a4b00; }
+
+    .thr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px; font-weight: 600; font-size: .92rem; }
+    .thr input { width: 70px; min-height: 40px; text-align: center; border: 1.5px solid #c8d1e2; border-radius: 10px; font-size: 1rem; }
+
+    /* ---- तालिका (कागज़ वाले प्रपत्र जैसी) ---- */
+    .tbl-wrap { overflow: auto; border: 1px solid #000; background: #fff; max-height: 75vh; }
+    table.sheet { border-collapse: separate; border-spacing: 0; font-size: .85rem; min-width: 100%; color: #000; }
+    .sheet th, .sheet td { border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 3px 4px; text-align: center; vertical-align: middle; background: #fff; }
+    .sheet th { font-weight: 700; background: #f3f5fa; }
+    .sheet .lbl { text-align: left; font-size: .8rem; line-height: 1.3; }
+    .sheet .ch { width: 92px; min-width: 92px; }
+    .sheet textarea { width: 100%; border: none; background: transparent; text-align: center; resize: none; font-size: .78rem; font-weight: 700; line-height: 1.25; padding: 2px; overflow: hidden; }
+    .sheet input.cell { width: 100%; min-height: 36px; border: none; background: transparent; text-align: center; font-size: .95rem; padding: 2px; }
+    .sheet input.cell:focus, .sheet textarea:focus { outline: 2px solid var(--teal); outline-offset: -2px; background: #f1faf9; }
+    .sheet input.bad { background: #fde4e1; color: #9a1c12; font-weight: 800; }
+    .sheet .sr { position: sticky; left: 0; width: 38px; min-width: 38px; z-index: 2; }
+    .sheet .nm { position: sticky; left: 38px; width: 150px; min-width: 150px; z-index: 2; border-right: 2px solid #000; }
+    .sheet .nm input { text-align: left; padding-left: 6px; }
+    .sheet .roll { width: 64px; min-width: 64px; }
+    .sheet .tot { font-weight: 800; background: #f1f4fa; min-width: 62px; }
+    .sheet td.num { font-weight: 800; color: #b42318; }
+    .sheet tfoot th, .sheet tfoot td { font-weight: 800; }
+    .sheet tfoot td { color: #b42318; }
+    .x { border: none; background: #fde4e1; color: #9a1c12; border-radius: 6px; font-weight: 800; cursor: pointer; min-width: 26px; min-height: 26px; }
+    .x.add { background: #dcf5e7; color: #0f5f38; }
+    .sticky-act { position: sticky; bottom: 0; z-index: 5; }
+
+    .submit-card { position: sticky; bottom: 0; z-index: 10; border-radius: var(--radius) var(--radius) 0 0; box-shadow: 0 -6px 18px rgba(20,33,61,.12); padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); }
+
+    /* प्रिंट: A4 आड़ा */
+    @page { size: A4 landscape; margin: 8mm; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .noprint, .topbar p, .submit-card { display: none !important; }
+      .topbar { background: #fff; color: #000; border: none; padding: 0 0 6px; }
+      .topbar h1 { font-size: 1.1rem; text-align: center; }
+      .container { margin: 0; padding: 0; max-width: none; }
+      .card { border: none; box-shadow: none; padding: 4px 0; }
+      .tbl-wrap { max-height: none; overflow: visible; border: none; }
+      table.sheet { font-size: 9px; }
+      .sheet .sr, .sheet .nm { position: static; }
+      .sheet input.cell { min-height: 0; font-size: 10px; }
+      .grid .fld { border: none; border-bottom: 1px dotted #000; border-radius: 0; min-height: 0; padding: 0 2px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1>विषयवार, कक्षावार शैक्षणिक अंकन प्रपत्र (जिला मंदसौर)</h1>
+      <p>अर्द्धवार्षिक परीक्षा में बच्चों को प्राप्त अंकों का चेप्टर / अध्याय अनुसार विवरण</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- शिक्षक की जानकारी -->
+    <section class="card">
+      <h2 class="noprint">शाला व शिक्षक की जानकारी</h2>
+      <div class="grid g3">
+        <div><label class="req" for="f-school">शाला का नाम</label><input class="fld" id="f-school" autocomplete="off" /></div>
+        <div><label for="f-dise">डाइस कोड</label><input class="fld" id="f-dise" inputmode="numeric" autocomplete="off" /></div>
+        <div><label class="req" for="f-teacher">अध्यापनकर्ता का नाम</label><input class="fld" id="f-teacher" autocomplete="off" /></div>
+        <div><label for="f-desig">पद</label><input class="fld" id="f-desig" autocomplete="off" placeholder="जैसे: व्याख्याता / शिक्षक" /></div>
+        <div><label class="req" for="f-mobile">मो. नम्बर</label><input class="fld" id="f-mobile" inputmode="numeric" maxlength="10" autocomplete="off" /></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><label class="req" for="f-cls">कक्षा</label>
+            <select class="fld" id="f-cls"></select></div>
+          <div><label class="req" for="f-subject">विषय</label><input class="fld" id="f-subject" autocomplete="off" /></div>
+        </div>
+      </div>
+      <!-- मधुमक्खी जाल (असली लोग इसे नहीं देखते) -->
+      <input id="f-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0" />
+    </section>
+
+    <!-- अंकों की तालिका -->
+    <section class="card">
+      <div class="noprint">
+        <h2>अंकों का विवरण</h2>
+        <p class="hint">हर अध्याय में बच्चे के प्राप्त अंक भरें। अनुपस्थित बच्चे के खाने में <b>अ</b> लिखें (गिनती में नहीं जुड़ेगा)। Excel से नाम या अंक कॉपी करके पहले खाने में पेस्ट भी कर सकते हैं।</p>
+        <div class="thr">
+          श्रेणी की सीमा (अपने परिपत्र के अनुसार बदलें):
+          <span>उत्कृष्ट ≥ <input id="t-hi" inputmode="decimal" /> %</span>
+          <span>संतोषजनक ≥ <input id="t-lo" inputmode="decimal" /> %</span>
+          <span>इससे कम = असंतोषजनक</span>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-light btn-sm" id="add-st">➕ विद्यार्थी जोड़ें</button>
+          <button type="button" class="btn btn-light btn-sm" id="add-st10">➕ 10 पंक्तियाँ</button>
+          <button type="button" class="btn btn-light btn-sm" id="reset-ch">📘 कक्षा 10 गणित के अध्याय भरें</button>
+        </div>
+      </div>
+      <div class="tbl-wrap" style="margin-top:12px"><table class="sheet" id="sheet"></table></div>
+    </section>
+
+    <section class="card noprint">
+      <h2>डाउनलोड / प्रिंट</h2>
+      <p class="hint">जमा करने से पहले चाहें तो फाइल अपने पास रख सकते हैं।</p>
+      <div class="row">
+        <button type="button" class="btn btn-light" id="dl-btn">⬇ Excel (CSV)</button>
+        <button type="button" class="btn btn-light" id="print-btn">🖨 प्रिंट / PDF</button>
+        <button type="button" class="btn btn-danger" id="clear-btn">🗑 फॉर्म साफ़ करें</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- जमा करने की पट्टी -->
+  <section class="card submit-card noprint">
+    <div style="max-width:1200px;margin:0 auto">
+      <button type="button" id="submit-btn" class="btn btn-success" style="width:100%;min-height:50px;font-size:1.05rem">✔ प्रपत्र जमा करें</button>
+      <p id="submit-msg" class="msg" role="status"></p>
+    </div>
+  </section>
+
+  <script>
+    // ---- अध्याय: कक्षा 10 गणित (फोटो वाले प्रपत्र के अनुसार) ----
+    const DEFAULT_CH = [
+      ["वास्तविक संख्याएं", 6], ["बहुपद", 5], ["दो चर वाले रैखिक समीकरण युग्म", 7], ["द्विघात समीकरण", 5], ["समांतर श्रेणियाँ", 5],
+      ["त्रिभुज", 5], ["निर्देशांक ज्यामिति परिचय", 5], ["त्रिकोणमिति का परिचय", 5], ["त्रिकोणमिति के अनुप्रयोग", 5], ["वृत्त", 5],
+      ["वृत्तों से संबंधित क्षेत्रफल", 6], ["पृष्ठीय क्षेत्रफल और आयतन", 5], ["सांख्यिकी", 5], ["प्रायिकता", 6]
+    ];
+    const KEY = "ankan-draft-v1";
+    const MAX_ST = 120;
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const num = (v) => { const s = String(v ?? "").trim().replace(",", "."); return s !== "" && /^-?\d*\.?\d+$/.test(s) ? Number(s) : null; };
+    const fmtN = (n) => String(Math.round(n * 100) / 100);
+    const newStudent = () => ({ name: "", roll: "", marks: [] });
+    const freshState = () => ({
+      h: { school: "", dise: "", teacher: "", desig: "", mobile: "", cls: "10", subject: "गणित" },
+      ch: DEFAULT_CH.map(([name, allot]) => ({ name, allot: String(allot), asked: "" })),
+      st: Array.from({ length: 15 }, newStudent), hi: "75", lo: "33"
+    });
+    function say(text, type) { const el = $("submit-msg"); el.textContent = text || ""; el.className = "msg" + (type ? " " + type : ""); }
+
+    let S;
+    try { S = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { S = null; }
+    if (!S || !S.ch || !S.st || !S.h) S = freshState();
+
+    let saveT = null;
+    const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 300); };
+
+    // ---- ऊपर के खाने ----
+    $("f-cls").innerHTML = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}">कक्षा ${i + 1}</option>`).join("");
+    const HF = { school: "f-school", dise: "f-dise", teacher: "f-teacher", desig: "f-desig", mobile: "f-mobile", cls: "f-cls", subject: "f-subject" };
+    Object.entries(HF).forEach(([k, id]) => {
+      $(id).value = S.h[k] ?? "";
+      $(id).addEventListener("input", () => { S.h[k] = $(id).value; save(); });
+      $(id).addEventListener("change", () => { S.h[k] = $(id).value; save(); });
+    });
+    $("t-hi").value = S.hi; $("t-lo").value = S.lo;
+    $("t-hi").addEventListener("input", () => { S.hi = $("t-hi").value; recalc(); save(); });
+    $("t-lo").addEventListener("input", () => { S.lo = $("t-lo").value; recalc(); save(); });
+
+    // ---- तालिका बनाना ----
+    let refs = { marks: [], tot: [] };
+    function render() {
+      const C = S.ch.length;
+      S.st.forEach((s) => { while (s.marks.length < C) s.marks.push(""); s.marks.length = C; });
+      let h = `<thead>
+        <tr><th class="lbl sr" style="left:0">क्र.</th><th class="lbl nm">अध्याय →</th><th class="roll">रोल नं.</th>` +
+        S.ch.map((c, i) => `<th class="ch"><textarea rows="4" data-k="chname" data-c="${i}" aria-label="अध्याय का नाम">${esc(c.name)}</textarea><button type="button" class="x noprint" data-rmch="${i}" title="अध्याय हटाएँ">✖</button></th>`).join("") +
+        `<th class="tot">कुल योग</th><th class="noprint"><button type="button" class="x add" id="add-ch" title="अध्याय जोड़ें">＋</button></th></tr>
+        <tr><th class="lbl sr"></th><th class="lbl nm">अध्याय को अंक योजना में आबंटित अंक →</th><th></th>` +
+        S.ch.map((c, i) => `<th><input class="cell" data-k="allot" data-c="${i}" inputmode="decimal" value="${esc(c.allot)}" aria-label="आबंटित अंक" /></th>`).join("") +
+        `<th class="tot num" id="t-allot"></th><th class="noprint"></th></tr>
+        <tr><th class="lbl sr"></th><th class="lbl nm">अर्द्धवार्षिक परीक्षा में पूछे गए प्रश्नानुसार अंक →</th><th></th>` +
+        S.ch.map((c, i) => `<th><input class="cell" data-k="asked" data-c="${i}" inputmode="decimal" value="${esc(c.asked)}" aria-label="पूछे गए अंक" /></th>`).join("") +
+        `<th class="tot num" id="t-asked"></th><th class="noprint"></th></tr>
+        <tr><th class="lbl sr"></th><th class="lbl nm">बच्चों का विवरण: नाम एवं रोल नम्बर ↓</th><th></th><th colspan="${C + 2}"></th></tr></thead><tbody>` +
+        S.st.map((s, r) => `<tr><td class="sr">${r + 1}</td>
+          <td class="nm"><input class="cell" data-k="name" data-r="${r}" value="${esc(s.name)}" aria-label="विद्यार्थी का नाम" autocomplete="off" /></td>
+          <td class="roll"><input class="cell" data-k="roll" data-r="${r}" value="${esc(s.roll)}" aria-label="रोल नंबर" inputmode="numeric" /></td>` +
+          s.marks.map((m, c) => `<td><input class="cell mk" data-k="mark" data-r="${r}" data-c="${c}" inputmode="decimal" value="${esc(m)}" aria-label="प्राप्त अंक" /></td>`).join("") +
+          `<td class="tot" id="rt-${r}"></td><td class="noprint"><button type="button" class="x" data-rmst="${r}" title="पंक्ति हटाएँ">✖</button></td></tr>`).join("") +
+        `</tbody><tfoot>` +
+        [["ex", "उत्कृष्ट श्रेणी में बच्चों की संख्या"], ["sat", "संतोषजनक श्रेणी के बच्चों की संख्या"], ["uns", "असंतोषजनक श्रेणी के बच्चों की संख्या"]].map(([k, label]) =>
+          `<tr><th class="lbl sr"></th><th class="lbl nm">${label}</th><th></th>` +
+          Array.from({ length: C + 1 }, (_, c) => `<td id="f-${k}-${c}"></td>`).join("") + `<td class="noprint"></td></tr>`).join("") +
+        `</tfoot>`;
+      $("sheet").innerHTML = h;
+      const t = $("sheet");
+      refs.marks = S.st.map((_, r) => Array.from({ length: C }, (_, c) => t.querySelector(`input[data-k="mark"][data-r="${r}"][data-c="${c}"]`)));
+      refs.tot = S.st.map((_, r) => $("rt-" + r));
+      recalc();
+    }
+
+    // ---- गिनती व जाँच ----
+    let problems = [];
+    function recalc() {
+      const C = S.ch.length, hi = num(S.hi) ?? 75, lo = num(S.lo) ?? 33;
+      const allotT = S.ch.reduce((a, c) => a + (num(c.allot) || 0), 0);
+      const askedT = S.ch.reduce((a, c) => a + (num(c.asked) || 0), 0);
+      $("t-allot").textContent = fmtN(allotT);
+      $("t-asked").textContent = askedT ? fmtN(askedT) : "";
+      const cnt = { ex: Array(C + 1).fill(0), sat: Array(C + 1).fill(0), uns: Array(C + 1).fill(0) };
+      const bump = (v, base, c) => {
+        if (v === null || base <= 0) return;
+        const p = (v / base) * 100;
+        cnt[p >= hi ? "ex" : p >= lo ? "sat" : "uns"][c]++;
+      };
+      problems = [];
+      S.st.forEach((s, r) => {
+        let tot = 0, any = false;
+        for (let c = 0; c < C; c++) {
+          const v = num(s.marks[c]), base = num(S.ch[c].asked) || 0;
+          const bad = v !== null && (v < 0 || (base > 0 && v > base));
+          if (refs.marks[r][c]) refs.marks[r][c].classList.toggle("bad", bad);
+          if (bad) problems.push(`पंक्ति ${r + 1} (${s.name || "बिना नाम"}), "${S.ch[c].name}": ${fmtN(v)} अंक, पूछे गए अंक ${fmtN(base)} हैं`);
+          if (v !== null) { tot += v; any = true; bump(v, base, c); }
+        }
+        if (refs.tot[r]) refs.tot[r].textContent = any ? fmtN(tot) : "";
+        if (any) bump(tot, askedT, C);
+      });
+      ["ex", "sat", "uns"].forEach((k) => { for (let c = 0; c <= C; c++) { const el = $(`f-${k}-${c}`); if (el) el.textContent = cnt[k][c]; } });
+      S._cnt = cnt;
+    }
+
+    // ---- तालिका में लिखना ----
+    $("sheet").addEventListener("input", (e) => {
+      const el = e.target, k = el.dataset.k;
+      if (!k) return;
+      const r = Number(el.dataset.r), c = Number(el.dataset.c);
+      if (k === "name") S.st[r].name = el.value;
+      else if (k === "roll") S.st[r].roll = el.value;
+      else if (k === "mark") S.st[r].marks[c] = el.value;
+      else if (k === "chname") S.ch[c].name = el.value;
+      else if (k === "allot") S.ch[c].allot = el.value;
+      else if (k === "asked") S.ch[c].asked = el.value;
+      recalc(); save();
+    });
+
+    // Excel से पेस्ट: नाम / रोल / अंक वाले किसी भी खाने से शुरू करके
+    $("sheet").addEventListener("paste", (e) => {
+      const el = e.target, k = el.dataset && el.dataset.k;
+      if (!["name", "roll", "mark"].includes(k)) return;
+      const text = (e.clipboardData || window.clipboardData).getData("text");
+      if (!/[\t\n]/.test(text.trim())) return;
+      e.preventDefault();
+      const lines = text.replace(/\r/g, "").split("\n").filter((l, i, a) => l !== "" || i < a.length - 1);
+      const r0 = Number(el.dataset.r), col0 = k === "name" ? 0 : k === "roll" ? 1 : 2 + Number(el.dataset.c);
+      lines.forEach((line, i) => {
+        const r = r0 + i;
+        if (r >= MAX_ST) return;
+        while (S.st.length <= r) S.st.push(newStudent());
+        line.split("\t").forEach((cell, j) => {
+          const col = col0 + j, v = cell.trim();
+          if (col === 0) S.st[r].name = v; else if (col === 1) S.st[r].roll = v;
+          else if (col - 2 < S.ch.length) { while (S.st[r].marks.length < S.ch.length) S.st[r].marks.push(""); S.st[r].marks[col - 2] = v; }
+        });
+      });
+      render(); save();
+    });
+
+    // ---- पंक्ति / अध्याय जोड़ना-हटाना ----
+    $("sheet").addEventListener("click", (e) => {
+      const rmst = e.target.closest("[data-rmst]"), rmch = e.target.closest("[data-rmch]");
+      if (rmst) {
+        const r = Number(rmst.dataset.rmst), s = S.st[r];
+        if ((s.name || s.roll || s.marks.some((m) => m !== "")) && !confirm("इस विद्यार्थी की पंक्ति हटानी है?")) return;
+        S.st.splice(r, 1); if (!S.st.length) S.st.push(newStudent());
+        render(); save();
+      } else if (rmch) {
+        if (S.ch.length <= 1) return;
+        const c = Number(rmch.dataset.rmch);
+        if (!confirm(`"${S.ch[c].name || "यह अध्याय"}" का कॉलम (और उसके अंक) हटाने हैं?`)) return;
+        S.ch.splice(c, 1); S.st.forEach((s) => s.marks.splice(c, 1));
+        render(); save();
+      } else if (e.target.closest("#add-ch")) {
+        S.ch.push({ name: "नया अध्याय", allot: "", asked: "" }); S.st.forEach((s) => s.marks.push(""));
+        render(); save();
+      }
+    });
+    const addRows = (n) => {
+      if (S.st.length + n > MAX_ST) { say(`एक प्रपत्र में अधिकतम ${MAX_ST} विद्यार्थी रख सकते हैं।`, "warn"); return; }
+      for (let i = 0; i < n; i++) S.st.push(newStudent());
+      render(); save();
+    };
+    $("add-st").addEventListener("click", () => addRows(1));
+    $("add-st10").addEventListener("click", () => addRows(10));
+    $("reset-ch").addEventListener("click", () => {
+      if (!confirm("अध्यायों की सूची और आबंटित अंक कक्षा 10 गणित के अनुसार दोबारा भर दें? (पूछे गए अंक और विद्यार्थियों के अंक हट जाएँगे)")) return;
+      S.ch = DEFAULT_CH.map(([name, allot]) => ({ name, allot: String(allot), asked: "" }));
+      S.st.forEach((s) => { s.marks = []; });
+      S.h.cls = "10"; S.h.subject = "गणित"; $("f-cls").value = "10"; $("f-subject").value = "गणित";
+      render(); save();
+    });
+    $("clear-btn").addEventListener("click", () => {
+      if (!confirm("पूरा फॉर्म साफ़ करना है? भरी हुई सारी जानकारी हट जाएगी।")) return;
+      S = freshState();
+      Object.entries(HF).forEach(([k, id]) => { $(id).value = S.h[k]; });
+      $("t-hi").value = S.hi; $("t-lo").value = S.lo;
+      render(); save(); say("");
+    });
+
+    // ---- फाइल (CSV) ----
+    function snapshot() {
+      const C = S.ch.length;
+      const studs = S.st.filter((s) => s.name.trim() || s.roll.trim() || s.marks.some((m) => String(m).trim() !== ""));
+      return {
+        school: S.h.school.trim(), dise: S.h.dise.trim(), teacher: S.h.teacher.trim(), desig: S.h.desig.trim(), mobile: S.h.mobile.trim(),
+        cls: S.h.cls, subject: S.h.subject.trim(),
+        chapters: S.ch.map((c) => ({ name: c.name.trim(), allot: num(c.allot) ?? 0, asked: num(c.asked) ?? 0 })),
+        students: studs.map((s) => ({
+          name: s.name.trim(), roll: s.roll.trim(),
+          marks: Array.from({ length: C }, (_, c) => { const v = num(s.marks[c]); return v !== null ? v : (String(s.marks[c] ?? "").trim() ? "अ" : ""); })
+        })),
+        summary: { ex: S._cnt.ex, sat: S._cnt.sat, uns: S._cnt.uns },
+        thresholds: { hi: num(S.hi) ?? 75, lo: num(S.lo) ?? 33 }
+      };
+    }
+    function csvRows(d) {
+      const sumA = d.chapters.reduce((a, c) => a + c.allot, 0), sumP = d.chapters.reduce((a, c) => a + c.asked, 0);
+      const R = [["विषयवार, कक्षावार शैक्षणिक अंकन प्रपत्र (जिला मंदसौर)"],
+        ["शाला का नाम", d.school, "डाइस कोड", d.dise, "अध्यापनकर्ता", d.teacher, "पद", d.desig, "मो. नम्बर", d.mobile],
+        [`कक्षा ${d.cls} ${d.subject}`], [],
+        ["क्र.", "नाम", "रोल नं.", ...d.chapters.map((c) => c.name), "कुल योग"],
+        ["", "अध्याय को अंक योजना में आबंटित अंक", "", ...d.chapters.map((c) => c.allot), sumA],
+        ["", "अर्द्धवार्षिक परीक्षा में पूछे गए प्रश्नानुसार अंक", "", ...d.chapters.map((c) => c.asked), sumP]];
+      d.students.forEach((s, i) => {
+        const nums = s.marks.filter((m) => typeof m === "number");
+        R.push([i + 1, s.name, s.roll, ...s.marks, nums.length ? Math.round(nums.reduce((a, b) => a + b, 0) * 100) / 100 : ""]);
+      });
+      R.push([]);
+      [["ex", "उत्कृष्ट श्रेणी में बच्चों की संख्या"], ["sat", "संतोषजनक श्रेणी के बच्चों की संख्या"], ["uns", "असंतोषजनक श्रेणी के बच्चों की संख्या"]]
+        .forEach(([k, label]) => R.push(["", label, "", ...d.summary[k]]));
+      return R;
+    }
+    $("dl-btn").addEventListener("click", () => {
+      const d = snapshot();
+      const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const blob = new Blob(["\uFEFF" + csvRows(d).map((r) => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `ankan-class${d.cls}-${(d.subject || "vishay").replace(/\s+/g, "-")}.csv`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(a.href);
+    });
+    $("print-btn").addEventListener("click", () => window.print());
+
+    // ---- जमा करना (Firebase) ----
+    $("submit-btn").addEventListener("click", async () => {
+      if ($("f-hp").value) return;   // मधुमक्खी जाल
+      const d = snapshot();
+      const miss = [];
+      if (!d.school) miss.push("शाला का नाम");
+      if (!d.teacher) miss.push("अध्यापनकर्ता का नाम");
+      if (!/^[6-9]\d{9}$/.test(d.mobile)) miss.push("सही 10 अंकों का मो. नम्बर");
+      if (!d.subject) miss.push("विषय");
+      if (miss.length) { say("कृपया भरें: " + miss.join(", "), "err"); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      if (!d.students.length || !d.students.some((s) => s.name)) { say("कम से कम एक विद्यार्थी का नाम लिखें।", "err"); return; }
+      if (problems.length) { say("इन खानों के अंक जाँचें (पूछे गए अंक से ज़्यादा हैं):\n" + problems.slice(0, 5).join("\n") + (problems.length > 5 ? `\n... और ${problems.length - 5}` : ""), "err"); return; }
+      if (!d.chapters.some((c) => c.asked > 0) && !confirm("'पूछे गए प्रश्नानुसार अंक' की पंक्ति खाली है, इसलिए श्रेणी की गिनती नहीं बनेगी। फिर भी जमा करें?")) return;
+      if (typeof db === "undefined") { say("Firebase से जुड़ाव नहीं है। 'Excel (CSV)' डाउनलोड करके भेजें।", "err"); return; }
+
+      const btn = $("submit-btn");
+      btn.disabled = true;
+      say("जमा हो रहा है...");
+      try {
+        const ref = await db.collection("ankan_forms").add({
+          ...d, studentCount: d.students.length, source: "ankan-form",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        say(`✔ प्रपत्र जमा हो गया। (कोड: ${ref.id.slice(0, 8)})\nबाद में बदलाव करके फिर जमा करने पर नया रिकॉर्ड बनेगा।`, "ok");
+      } catch (err) {
+        console.error(err);
+        say(err && err.code === "permission-denied"
+          ? "जमा नहीं हो सका (अनुमति नहीं मिली)। कृपया 'Excel (CSV)' डाउनलोड करके भेजें।"
+          : "जमा नहीं हो सका। इंटरनेट जाँचकर दोबारा कोशिश करें, या 'Excel (CSV)' डाउनलोड करके भेजें।", "err");
+      } finally { btn.disabled = false; }
+    });
+
+    render();
+  </script>
+</body>
+</html>
