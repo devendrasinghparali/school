@@ -83,11 +83,12 @@
     .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e6; }
     .btn-ghost { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.28); }
 
-    select {
+    select, input[type="date"], input[type="text"] {
       font: inherit; font-weight: 600; color: var(--ink);
       min-height: 46px; padding: 8px 12px; border-radius: 10px;
       border: 1.5px solid #cbd5e6; background: #fff; width: 100%; min-width: 0;
     }
+    input[type="text"] { font-weight: 400; }
 
     /* ---------- Layout ---------- */
     .container {
@@ -153,6 +154,32 @@
     .p { color: var(--green); font-weight: 800; background: var(--green-bg); }
     .a { color: var(--red); font-weight: 800; background: var(--red-bg); }
     .off { background: #eceff5; color: #9aa5bd; }
+    .hol { background: #fff1d6; color: #9a5b00; font-weight: 800; }
+    table.reg thead th.hol { background: #b36b00; color: #fff; }
+
+    /* ---------- अवकाश ---------- */
+    .hol-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .hol-form .field { display: flex; flex-direction: column; gap: 4px; }
+    .hol-form label { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); }
+    .hol-form .field.wide { grid-column: 1 / -1; }
+    .hol-form .actions { grid-column: 1 / -1; }
+    .hol-form .actions .btn { width: 100%; }
+    @media (min-width: 821px) {
+      .hol-form { grid-template-columns: 190px 190px 1fr auto; align-items: end; }
+      .hol-form .field.wide { grid-column: auto; }
+      .hol-form .actions { grid-column: auto; }
+      .hol-form .actions .btn { width: auto; }
+    }
+    .hol-list-title { margin-top: 16px; font-size: 0.95rem; font-weight: 700; }
+    .hol-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .hol-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #fff8e8; border: 1px solid #f1d9a6; border-radius: 10px; padding: 8px 12px;
+    }
+    .hol-item span { font-weight: 600; font-size: 0.95rem; }
+    .hol-item small { display: block; font-weight: 400; color: var(--muted); }
+    .hol-item .btn { min-height: 36px; padding: 4px 12px; font-size: 0.88rem; }
+    .hol-empty { color: var(--muted); font-size: 0.92rem; }
     table.reg td.tot { font-weight: 800; background: var(--tint); }
     table.reg tfoot td { background: var(--tint); font-weight: 800; }
 
@@ -181,7 +208,7 @@
       table.reg { font-size: 9.5px; }
       table.reg th, table.reg td { padding: 2px 1px; }
       table.reg th.stick, table.reg td.stick { position: static; }
-      table.reg thead th, .p, .a, .off, table.reg td.tot, table.reg tfoot td {
+      table.reg thead th, .p, .a, .off, .hol, table.reg td.tot, table.reg tfoot td {
         -webkit-print-color-adjust: exact; print-color-adjust: exact;
       }
       tr { break-inside: avoid; }
@@ -241,6 +268,31 @@
       <div class="status" id="status" role="status" aria-live="polite"></div>
     </section>
 
+    <section class="card no-print-card" id="holiday-card">
+      <h2>अवकाश मार्क करें</h2>
+      <p class="hint">चुनी हुई तारीख (या तारीखों) को अवकाश मार्क करने पर वह कार्य दिवस में नहीं गिनी जाएगी। उस दिन की पहले से दर्ज उपस्थिति डेटा में सुरक्षित रहती है।</p>
+      <div class="hol-form">
+        <div class="field">
+          <label for="hol-from">तारीख (से)</label>
+          <input type="date" id="hol-from" />
+        </div>
+        <div class="field">
+          <label for="hol-to">तक (अगर कई दिन हों)</label>
+          <input type="date" id="hol-to" />
+        </div>
+        <div class="field wide">
+          <label for="hol-reason">कारण (वैकल्पिक)</label>
+          <input type="text" id="hol-reason" maxlength="60" placeholder="जैसे: दीपावली अवकाश" />
+        </div>
+        <div class="actions">
+          <button class="btn btn-saffron" id="hol-mark-btn" type="button">🏖️ अवकाश मार्क करें</button>
+        </div>
+      </div>
+      <div class="status" id="hol-status" role="status" aria-live="polite"></div>
+      <div class="hol-list-title" id="hol-list-title"></div>
+      <div class="hol-list" id="hol-list"></div>
+    </section>
+
     <section class="card hidden" id="report-card">
       <div class="report-head">
         <div>
@@ -269,7 +321,8 @@
       <div class="legend">
         <span><i class="p"></i>P = उपस्थित</span>
         <span><i class="a"></i>A = अनुपस्थित</span>
-        <span><i class="off"></i>– = कोई रिकॉर्ड नहीं (छुट्टी)</span>
+        <span><i class="off"></i>– = कोई रिकॉर्ड नहीं</span>
+        <span><i class="hol"></i>अव = अवकाश</span>
       </div>
     </section>
 
@@ -363,7 +416,7 @@
         statusEl.classList.toggle("err", !!isErr);
       }
 
-      // किसी माह के सभी उपस्थिति रिकॉर्ड: {दिन: Set(बच्चों की id)}
+      // किसी माह के उपस्थिति रिकॉर्ड: days = {दिन: Set(बच्चों की id)}, holidays = {दिन: कारण}
       async function fetchMonthAttendance(y, m) {
         const start = `${y}-${pad(m)}-01`;
         const end = `${y}-${pad(m)}-31`;
@@ -373,11 +426,15 @@
           .where(idField, "<=", end)
           .get();
         const days = {};
+        const holidays = {};
         snap.docs.forEach((d) => {
           if (!/^\d{4}-\d{2}-\d{2}$/.test(d.id)) return;
-          days[Number(d.id.slice(8, 10))] = new Set(d.data().students || []);
+          const x = d.data();
+          const day = Number(d.id.slice(8, 10));
+          if (x.holiday) holidays[day] = x.holidayReason || "";
+          else days[day] = new Set(x.students || []);
         });
-        return days;
+        return { days, holidays };
       }
 
       async function fetchClassStudents(cls) {
@@ -388,10 +445,14 @@
         }).sort((a, b) => (Number(a.rollNo) || 9999) - (Number(b.rollNo) || 9999) || a.name.localeCompare(b.name, "hi"));
       }
 
-      function compute(students, dayMap, y, m) {
+      function compute(students, month, y, m) {
+        const dayMap = month.days;
+        const holidays = month.holidays;
         const dim = new Date(y, m, 0).getDate();
         const workingDays = [];
         for (let d = 1; d <= dim; d++) if (dayMap[d]) workingDays.push(d);
+        const holidayDays = [];
+        for (let d = 1; d <= dim; d++) if (holidays[d] !== undefined) holidayDays.push(d);
         const rows = students.map((s) => {
           const marks = {};
           let present = 0;
@@ -400,6 +461,7 @@
             marks[d] = isP ? "P" : "A";
             if (isP) present++;
           });
+          holidayDays.forEach((d) => { marks[d] = "H"; });
           const pct = workingDays.length ? Math.round((present / workingDays.length) * 100) : 0;
           return { ...s, marks, present, pct };
         });
@@ -408,15 +470,15 @@
         const totalPresent = rows.reduce((a, r) => a + r.present, 0);
         const denom = rows.length * workingDays.length;
         const avgPct = denom ? Math.round((totalPresent / denom) * 100) : 0;
-        return { rows, dim, workingDays, dayTotals, totalPresent, avgPct };
+        return { rows, dim, workingDays, holidays, holidayDays, dayTotals, totalPresent, avgPct };
       }
 
       function renderReport(rep) {
         const { cls, y, m, data } = rep;
-        const { rows, dim, workingDays, dayTotals, avgPct } = data;
+        const { rows, dim, workingDays, holidays, holidayDays, dayTotals, avgPct } = data;
 
         document.getElementById("report-title").textContent = `${SCHOOL} · कक्षा ${cls} · मासिक उपस्थिति पत्रक`;
-        document.getElementById("report-sub").textContent = `माह: ${MONTHS[m - 1]} ${y} · कार्य दिवस: ${workingDays.length}`;
+        document.getElementById("report-sub").textContent = `माह: ${MONTHS[m - 1]} ${y} · कार्य दिवस: ${workingDays.length}` + (holidayDays.length ? ` · अवकाश: ${holidayDays.length}` : "");
         document.getElementById("st-students").textContent = rows.length;
         document.getElementById("st-days").textContent = workingDays.length;
         document.getElementById("st-avg").textContent = avgPct + "%";
@@ -424,7 +486,10 @@
         let head = `<tr><th class="stick">क्र.</th><th class="name stick" style="left:38px">छात्र/छात्रा का नाम</th><th>रोल</th>`;
         for (let d = 1; d <= dim; d++) {
           const dow = new Date(y, m - 1, d).getDay();
-          head += `<th class="${dow === 0 ? "sun" : ""}">${d}<small>${DOW[dow].slice(0, 2)}</small></th>`;
+          const isHol = holidays[d] !== undefined;
+          const cls = isHol ? "hol" : (dow === 0 ? "sun" : "");
+          const tip = isHol ? ` title="${esc(holidays[d] || "अवकाश")}"` : "";
+          head += `<th class="${cls}"${tip}>${d}<small>${DOW[dow].slice(0, 2)}</small></th>`;
         }
         head += `<th>उपस्थित</th><th>कार्य दिवस</th><th>%</th></tr>`;
         document.getElementById("reg-head").innerHTML = head;
@@ -434,7 +499,8 @@
           let tr = `<tr><td class="stick">${i + 1}</td><td class="name stick" style="left:38px"><b>${esc(r.name)}</b><span>पिता: ${esc(r.fatherName)}</span></td><td>${esc(r.rollNo)}</td>`;
           for (let d = 1; d <= dim; d++) {
             const v = r.marks[d];
-            tr += v ? `<td class="${v === "P" ? "p" : "a"}">${v}</td>` : `<td class="off">–</td>`;
+            if (v === "H") tr += `<td class="hol">अव</td>`;
+            else tr += v ? `<td class="${v === "P" ? "p" : "a"}">${v}</td>` : `<td class="off">–</td>`;
           }
           tr += `<td class="tot">${r.present}</td><td class="tot">${wd}</td><td class="tot">${r.pct}%</td></tr>`;
           return tr;
@@ -455,10 +521,11 @@
         makeBtn.disabled = true;
         setStatus(`कक्षा ${cls} — ${MONTHS[m - 1]} ${y} की रिपोर्ट बन रही है...`);
         try {
-          const [students, dayMap] = await Promise.all([fetchClassStudents(cls), fetchMonthAttendance(y, m)]);
-          const data = compute(students, dayMap, y, m);
+          const [students, month] = await Promise.all([fetchClassStudents(cls), fetchMonthAttendance(y, m)]);
+          const data = compute(students, month, y, m);
           lastReport = { cls, y, m, data };
           renderReport(lastReport);
+          renderHolidayList(month.holidays, y, m);
           if (!data.workingDays.length) setStatus(`${MONTHS[m - 1]} ${y} में कोई उपस्थिति दर्ज नहीं मिली।`, true);
           else setStatus("");
         } catch (err) {
@@ -478,7 +545,7 @@
         headers.push("कुल उपस्थित", "कार्य दिवस", "प्रतिशत");
         const rows = data.rows.map((r, i) => {
           const line = [i + 1, r.name, r.fatherName, cls, r.rollNo];
-          for (let d = 1; d <= dim; d++) line.push(r.marks[d] || "-");
+          for (let d = 1; d <= dim; d++) line.push(r.marks[d] === "H" ? "अवकाश" : (r.marks[d] || "-"));
           line.push(r.present, data.workingDays.length, r.pct + "%");
           return line;
         });
@@ -494,7 +561,9 @@
         summaryBtn.disabled = true;
         setStatus(`सभी कक्षाओं का ${MONTHS[m - 1]} ${y} का सारांश बन रहा है...`);
         try {
-          const [stuSnap, dayMap] = await Promise.all([db.collection("students").get(), fetchMonthAttendance(y, m)]);
+          const [stuSnap, month] = await Promise.all([db.collection("students").get(), fetchMonthAttendance(y, m)]);
+          const dayMap = month.days;
+          renderHolidayList(month.holidays, y, m);
           const byClass = {};
           for (let c = 1; c <= 8; c++) byClass[c] = [];
           stuSnap.docs.forEach((d) => {
@@ -539,6 +608,121 @@
         );
       }
 
+      // ---------- अवकाश मार्क / हटाएँ ----------
+      const holFrom = document.getElementById("hol-from");
+      const holTo = document.getElementById("hol-to");
+      const holReason = document.getElementById("hol-reason");
+      const holMarkBtn = document.getElementById("hol-mark-btn");
+      const holStatus = document.getElementById("hol-status");
+      const holList = document.getElementById("hol-list");
+      const holListTitle = document.getElementById("hol-list-title");
+      holFrom.value = `${y0}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+      function setHolStatus(msg, isErr) {
+        holStatus.textContent = msg || "";
+        holStatus.classList.toggle("err", !!isErr);
+      }
+
+      function datesBetween(from, to) {
+        const out = [];
+        const end = new Date(to + "T00:00:00");
+        for (let d = new Date(from + "T00:00:00"); d <= end; d.setDate(d.getDate() + 1)) {
+          out.push(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+        }
+        return out;
+      }
+
+      function renderHolidayList(holidays, y, m) {
+        const days = Object.keys(holidays).map(Number).sort((a, b) => a - b);
+        holListTitle.textContent = `${MONTHS[m - 1]} ${y} के अवकाश`;
+        if (!days.length) {
+          holList.innerHTML = `<div class="hol-empty">इस माह में कोई अवकाश मार्क नहीं है।</div>`;
+          return;
+        }
+        holList.innerHTML = days.map((d) => {
+          const iso = `${y}-${pad(m)}-${pad(d)}`;
+          const dow = DOW[new Date(y, m - 1, d).getDay()];
+          const reason = holidays[d];
+          return `<div class="hol-item"><span>${d} ${MONTHS[m - 1]} (${dow})${reason ? `<small>${esc(reason)}</small>` : ""}</span><button class="btn btn-outline" type="button" data-iso="${iso}">हटाएँ</button></div>`;
+        }).join("");
+      }
+
+      async function refreshHolidayList() {
+        const y = Number(yearSel.value), m = Number(monthSel.value);
+        holListTitle.textContent = `${MONTHS[m - 1]} ${y} के अवकाश`;
+        holList.innerHTML = `<div class="hol-empty">लोड हो रहा है...</div>`;
+        try {
+          const month = await fetchMonthAttendance(y, m);
+          renderHolidayList(month.holidays, y, m);
+        } catch (err) {
+          console.error(err);
+          holList.innerHTML = `<div class="hol-empty">अवकाश सूची लोड नहीं हो सकी, इंटरनेट जाँचें।</div>`;
+        }
+      }
+
+      async function refreshVisibleReports() {
+        if (lastReport) await makeReport();
+        if (lastSummary) await makeSummary();
+      }
+
+      holMarkBtn.addEventListener("click", async () => {
+        const from = holFrom.value;
+        const to = holTo.value || from;
+        if (!from) { setHolStatus("पहले तारीख चुनें।", true); holFrom.focus(); return; }
+        if (to < from) { setHolStatus("'तक' की तारीख 'से' की तारीख के बाद की होनी चाहिए।", true); holTo.focus(); return; }
+        const dates = datesBetween(from, to);
+        if (dates.length > 62) { setHolStatus("एक बार में अधिकतम 62 दिन ही मार्क कर सकते हैं।", true); return; }
+        const reason = holReason.value.trim();
+        holMarkBtn.disabled = true;
+        setHolStatus(`${dates.length} दिन अवकाश मार्क हो रहा है...`);
+        try {
+          const batch = db.batch();
+          dates.forEach((iso) => {
+            batch.set(db.collection("attendance").doc(iso), { date: iso, holiday: true, holidayReason: reason }, { merge: true });
+          });
+          await batch.commit();
+          setHolStatus(dates.length === 1 ? "अवकाश मार्क हो गया।" : `${dates.length} दिन का अवकाश मार्क हो गया।`);
+          holReason.value = "";
+          holTo.value = "";
+          await refreshHolidayList();
+          await refreshVisibleReports();
+        } catch (err) {
+          console.error(err);
+          setHolStatus("अवकाश मार्क नहीं हो सका, इंटरनेट जाँचें और दोबारा कोशिश करें।", true);
+        } finally {
+          holMarkBtn.disabled = false;
+        }
+      });
+
+      holList.addEventListener("click", async (e) => {
+        const b = e.target.closest("button[data-iso]");
+        if (!b) return;
+        const iso = b.dataset.iso;
+        if (!confirm(`${iso} का अवकाश हटाएँ? यह दिन फिर से कार्य दिवस माना जाएगा (अगर उपस्थिति दर्ज है)।`)) return;
+        b.disabled = true;
+        try {
+          const ref = db.collection("attendance").doc(iso);
+          const snap = await ref.get();
+          if (snap.exists) {
+            if (snap.data().students === undefined) {
+              await ref.delete(); // सिर्फ़ अवकाश के लिए बना रिकॉर्ड था
+            } else {
+              await ref.update({
+                holiday: firebase.firestore.FieldValue.delete(),
+                holidayReason: firebase.firestore.FieldValue.delete()
+              });
+            }
+          }
+          setHolStatus("अवकाश हटा दिया गया।");
+          await refreshHolidayList();
+          await refreshVisibleReports();
+        } catch (err) {
+          console.error(err);
+          setHolStatus("अवकाश हटाया नहीं जा सका, दोबारा कोशिश करें।", true);
+          b.disabled = false;
+        }
+      });
+
       makeBtn.addEventListener("click", makeReport);
       summaryBtn.addEventListener("click", makeSummary);
       document.getElementById("dl-csv-btn").addEventListener("click", downloadReportCsv);
@@ -552,7 +736,10 @@
         lastReport = null;
         lastSummary = null;
         setStatus("");
+        if (el === monthSel || el === yearSel) refreshHolidayList();
       }));
+
+      refreshHolidayList();
     }
   </script>
 </body>
