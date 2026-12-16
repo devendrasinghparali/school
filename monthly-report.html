@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#14213d" />
+  <title>GMS HARIPURA 1 TO 8 | कक्षावार मासिक उपस्थिति रिपोर्ट</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script defer src="firebase-config.js"></script>
+
+  <style>
+    :root {
+      --ink: #14213d;
+      --ink-soft: #3d4a63;
+      --muted: #6b7690;
+      --teal: #0f766e;
+      --teal-dark: #0b5a54;
+      --saffron: #e8890c;
+      --green: #16794a;
+      --green-bg: #e6f4ec;
+      --red: #b42318;
+      --red-bg: #fdeceb;
+      --bg: #eef1f6;
+      --card: #ffffff;
+      --line: #dde3ee;
+      --tint: #f5f7fb;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      font-family: "Mukta", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+      font-size: 16px;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .hidden { display: none !important; }
+    :focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+
+    /* ---------- Header ---------- */
+    .topbar {
+      background: var(--ink); color: #fff;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 0;
+      border-bottom: 4px solid var(--saffron);
+    }
+    .topbar-inner { max-width: 1200px; margin: 0 auto; }
+    .brand { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; }
+    .brand-mark {
+      flex: none; width: 44px; height: 44px; border-radius: 12px;
+      background: var(--saffron); color: var(--ink);
+      display: grid; place-items: center; font-weight: 800; font-size: 1.15rem;
+    }
+    .school-tag { display: block; font-size: 0.8rem; font-weight: 600; color: #b9c4dc; }
+    .topbar h1 { font-size: 1.3rem; font-weight: 700; line-height: 1.25; }
+    .header-actions { display: flex; gap: 8px; align-items: center; overflow-x: auto; padding: 2px 0 14px; scrollbar-width: none; }
+    .header-actions::-webkit-scrollbar { display: none; }
+    .header-actions .btn { flex: none; }
+
+    /* ---------- Buttons / inputs ---------- */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; padding: 8px 16px; border-radius: 10px;
+      border: 1.5px solid transparent; font: inherit; font-weight: 700; font-size: 0.98rem;
+      cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--teal); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--teal-dark); }
+    .btn-saffron { background: var(--saffron); color: var(--ink); }
+    .btn-outline { background: #fff; color: var(--ink); border-color: #cbd5e6; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.12); color: #fff; border-color: rgba(255, 255, 255, 0.28); }
+
+    select {
+      font: inherit; font-weight: 600; color: var(--ink);
+      min-height: 46px; padding: 8px 12px; border-radius: 10px;
+      border: 1.5px solid #cbd5e6; background: #fff; width: 100%; min-width: 0;
+    }
+
+    /* ---------- Layout ---------- */
+    .container {
+      max-width: 1200px; margin: 16px auto 32px; padding: 0 14px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .card {
+      background: var(--card); border-radius: var(--radius);
+      padding: 16px; border: 1px solid var(--line);
+      box-shadow: 0 1px 2px rgba(20, 33, 61, 0.04);
+    }
+    .card h2 { font-size: 1.12rem; line-height: 1.35; }
+    .hint { font-size: 0.92rem; color: var(--muted); }
+
+    .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .filters .field { display: flex; flex-direction: column; gap: 4px; }
+    .filters label { font-size: 0.85rem; font-weight: 700; color: var(--ink-soft); }
+    .filters .actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+    .filters .actions .btn { flex: 1 1 180px; }
+    @media (min-width: 821px) {
+      .filters { grid-template-columns: 190px 190px 130px 1fr; align-items: end; }
+      .filters .actions { grid-column: auto; flex-wrap: nowrap; justify-content: flex-end; }
+      .filters .actions .btn { flex: none; }
+    }
+
+    .status {
+      margin-top: 12px; font-size: 0.95rem; font-weight: 600; color: var(--ink-soft);
+      background: var(--tint); border-radius: 10px; padding: 9px 12px;
+    }
+    .status:empty { display: none; }
+    .status.err { background: var(--red-bg); color: var(--red); }
+
+    /* ---------- Report head ---------- */
+    .report-head { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+    .report-title { font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
+    .report-sub { color: var(--muted); font-weight: 600; font-size: 0.95rem; }
+    .dl-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dl-group .btn { flex: 1 1 160px; }
+    @media (min-width: 821px) {
+      .report-head { flex-direction: row; justify-content: space-between; align-items: flex-end; }
+      .dl-group .btn { flex: none; }
+    }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat { background: var(--tint); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .stat-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 1.6rem; font-weight: 800; line-height: 1.2; }
+
+    /* ---------- Register table ---------- */
+    .table-responsive { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table.reg { border-collapse: collapse; width: 100%; font-size: 0.9rem; background: #fff; }
+    table.reg th, table.reg td {
+      padding: 7px 6px; text-align: center; border: 1px solid var(--line); white-space: nowrap;
+    }
+    table.reg thead th { background: var(--ink); color: #fff; font-weight: 700; font-size: 0.82rem; }
+    table.reg thead th small { display: block; font-weight: 400; color: #b9c4dc; font-size: 0.7rem; line-height: 1.1; }
+    table.reg thead th.sun { background: #7a3b12; }
+    table.reg td.name, table.reg th.name { text-align: left; min-width: 150px; }
+    table.reg td.name b { display: block; font-weight: 700; }
+    table.reg td.name span { font-size: 0.78rem; color: var(--muted); }
+    table.reg th.stick, table.reg td.stick { position: sticky; left: 0; z-index: 1; background: #fff; }
+    table.reg thead th.stick { background: var(--ink); z-index: 2; }
+    .p { color: var(--green); font-weight: 800; background: var(--green-bg); }
+    .a { color: var(--red); font-weight: 800; background: var(--red-bg); }
+    .off { background: #eceff5; color: #9aa5bd; }
+    table.reg td.tot { font-weight: 800; background: var(--tint); }
+    table.reg tfoot td { background: var(--tint); font-weight: 800; }
+
+    /* ---------- Summary ---------- */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    .data-table th, .data-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    .data-table th { background: var(--ink); color: #fff; font-size: 0.88rem; }
+    .data-table td.num, .data-table th.num { text-align: right; }
+
+    .empty { text-align: center; color: var(--muted); font-weight: 600; padding: 24px 12px; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 0.85rem; color: var(--ink-soft); font-weight: 600; }
+    .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; border: 1px solid var(--line); }
+
+    /* ---------- Print (A4 landscape) ---------- */
+    @page { size: A4 landscape; margin: 8mm; }
+    @media print {
+      body { background: #fff; font-size: 11px; }
+      .topbar, .no-print, .stats, .legend, .status { display: none !important; }
+      .container { margin: 0; padding: 0; max-width: none; gap: 0; }
+      .card { border: 0; box-shadow: none; padding: 0; }
+      .card.no-print-card { display: none !important; }
+      .report-head { margin-bottom: 6px; }
+      .report-title { font-size: 15px; }
+      .table-responsive { overflow: visible; border: 0; }
+      table.reg { font-size: 9.5px; }
+      table.reg th, table.reg td { padding: 2px 1px; }
+      table.reg th.stick, table.reg td.stick { position: static; }
+      table.reg thead th, .p, .a, .off, table.reg td.tot, table.reg tfoot td {
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">उ</div>
+        <div>
+          <span class="school-tag">GMS HARIPURA 1 TO 8</span>
+          <h1>कक्षावार मासिक उपस्थिति रिपोर्ट</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a class="btn btn-ghost" href="attendance.html">← उपस्थिति पेज</a>
+        <button class="btn btn-ghost" id="logout-btn" type="button">लॉगआउट</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card no-print-card">
+      <h2>कक्षा और माह चुनें</h2>
+      <p class="hint">जिस दिन उपस्थिति दर्ज हुई है, वही दिन कार्य दिवस गिना जाएगा। बिना रिकॉर्ड वाले दिन (रविवार/छुट्टी) अपने-आप छूट जाते हैं।</p>
+
+      <div class="filters">
+        <div class="field">
+          <label for="cls-select">कक्षा</label>
+          <select id="cls-select">
+            <option value="">-- कक्षा चुनें --</option>
+            <option value="1">कक्षा 1</option>
+            <option value="2">कक्षा 2</option>
+            <option value="3">कक्षा 3</option>
+            <option value="4">कक्षा 4</option>
+            <option value="5">कक्षा 5</option>
+            <option value="6">कक्षा 6</option>
+            <option value="7">कक्षा 7</option>
+            <option value="8">कक्षा 8</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="month-select">माह</label>
+          <select id="month-select"></select>
+        </div>
+        <div class="field">
+          <label for="year-select">वर्ष</label>
+          <select id="year-select"></select>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="make-btn" type="button">📋 रिपोर्ट बनाएँ</button>
+          <button class="btn btn-outline" id="summary-btn" type="button">🏫 सभी कक्षाओं का सारांश</button>
+        </div>
+      </div>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card hidden" id="report-card">
+      <div class="report-head">
+        <div>
+          <div class="report-title" id="report-title"></div>
+          <div class="report-sub" id="report-sub"></div>
+        </div>
+        <div class="dl-group no-print">
+          <button class="btn btn-primary" id="dl-csv-btn" type="button">⬇️ Excel डाउनलोड</button>
+          <button class="btn btn-saffron" id="print-btn" type="button">🖨️ प्रिंट / PDF</button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-label">कुल बच्चे</div><div class="stat-value" id="st-students">0</div></div>
+        <div class="stat"><div class="stat-label">कार्य दिवस</div><div class="stat-value" id="st-days">0</div></div>
+        <div class="stat"><div class="stat-label">औसत उपस्थिति</div><div class="stat-value" id="st-avg">0%</div></div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="reg" id="reg-table">
+          <thead id="reg-head"></thead>
+          <tbody id="reg-body"></tbody>
+          <tfoot id="reg-foot"></tfoot>
+        </table>
+      </div>
+      <div class="legend">
+        <span><i class="p"></i>P = उपस्थित</span>
+        <span><i class="a"></i>A = अनुपस्थित</span>
+        <span><i class="off"></i>– = कोई रिकॉर्ड नहीं (छुट्टी)</span>
+      </div>
+    </section>
+
+    <section class="card hidden no-print-card" id="summary-card">
+      <div class="report-head">
+        <div>
+          <div class="report-title" id="sum-title"></div>
+          <div class="report-sub" id="sum-sub"></div>
+        </div>
+        <div class="dl-group">
+          <button class="btn btn-primary" id="dl-sum-btn" type="button">⬇️ सारांश Excel डाउनलोड</button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>कक्षा</th>
+              <th class="num">कुल बच्चे</th>
+              <th class="num">कार्य दिवस</th>
+              <th class="num">कुल उपस्थित दिन</th>
+              <th class="num">औसत रोज़ उपस्थित</th>
+              <th class="num">औसत उपस्थिति %</th>
+            </tr>
+          </thead>
+          <tbody id="sum-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MONTHS = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
+    const DOW = ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"];
+    const SCHOOL = "GMS HARIPURA 1 TO 8";
+
+    const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const pad = (n) => String(n).padStart(2, "0");
+
+    function downloadExcelCsv(filename, headers, rows) {
+      const bom = "\uFEFF";
+      const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [headers.map(q).join(","), ...rows.map((r) => r.map(q).join(","))];
+      const blob = new Blob([bom + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("logout-btn").addEventListener("click", async () => {
+        await auth.signOut();
+        window.location.href = "index.html";
+      });
+      auth.onAuthStateChanged((user) => {
+        if (!user) { window.location.href = "index.html"; return; }
+        startReportModule();
+      });
+    });
+
+    function startReportModule() {
+      const clsSel = document.getElementById("cls-select");
+      const monthSel = document.getElementById("month-select");
+      const yearSel = document.getElementById("year-select");
+      const makeBtn = document.getElementById("make-btn");
+      const summaryBtn = document.getElementById("summary-btn");
+      const statusEl = document.getElementById("status");
+      const reportCard = document.getElementById("report-card");
+      const summaryCard = document.getElementById("summary-card");
+
+      let lastReport = null;   // चालू कक्षा रिपोर्ट
+      let lastSummary = null;  // सभी कक्षाओं का सारांश
+
+      // माह-वर्ष की सूची (डिफ़ॉल्ट: चालू माह)
+      const now = new Date();
+      monthSel.innerHTML = MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("");
+      monthSel.value = String(now.getMonth() + 1);
+      const y0 = now.getFullYear();
+      let yearOpts = "";
+      for (let y = y0 + 1; y >= y0 - 3; y--) yearOpts += `<option value="${y}">${y}</option>`;
+      yearSel.innerHTML = yearOpts;
+      yearSel.value = String(y0);
+
+      function setStatus(msg, isErr) {
+        statusEl.textContent = msg || "";
+        statusEl.classList.toggle("err", !!isErr);
+      }
+
+      // किसी माह के सभी उपस्थिति रिकॉर्ड: {दिन: Set(बच्चों की id)}
+      async function fetchMonthAttendance(y, m) {
+        const start = `${y}-${pad(m)}-01`;
+        const end = `${y}-${pad(m)}-31`;
+        const idField = firebase.firestore.FieldPath.documentId();
+        const snap = await db.collection("attendance")
+          .where(idField, ">=", start)
+          .where(idField, "<=", end)
+          .get();
+        const days = {};
+        snap.docs.forEach((d) => {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(d.id)) return;
+          days[Number(d.id.slice(8, 10))] = new Set(d.data().students || []);
+        });
+        return days;
+      }
+
+      async function fetchClassStudents(cls) {
+        const snap = await db.collection("students").where("class", "in", [cls, Number(cls)]).get();
+        return snap.docs.map((d) => {
+          const x = d.data();
+          return { id: d.id, name: x.name || "-", fatherName: x.fatherName || "-", rollNo: x.rollNo || "", class: x.class };
+        }).sort((a, b) => (Number(a.rollNo) || 9999) - (Number(b.rollNo) || 9999) || a.name.localeCompare(b.name, "hi"));
+      }
+
+      function compute(students, dayMap, y, m) {
+        const dim = new Date(y, m, 0).getDate();
+        const workingDays = [];
+        for (let d = 1; d <= dim; d++) if (dayMap[d]) workingDays.push(d);
+        const rows = students.map((s) => {
+          const marks = {};
+          let present = 0;
+          workingDays.forEach((d) => {
+            const isP = dayMap[d].has(s.id);
+            marks[d] = isP ? "P" : "A";
+            if (isP) present++;
+          });
+          const pct = workingDays.length ? Math.round((present / workingDays.length) * 100) : 0;
+          return { ...s, marks, present, pct };
+        });
+        const dayTotals = {};
+        workingDays.forEach((d) => { dayTotals[d] = rows.filter((r) => r.marks[d] === "P").length; });
+        const totalPresent = rows.reduce((a, r) => a + r.present, 0);
+        const denom = rows.length * workingDays.length;
+        const avgPct = denom ? Math.round((totalPresent / denom) * 100) : 0;
+        return { rows, dim, workingDays, dayTotals, totalPresent, avgPct };
+      }
+
+      function renderReport(rep) {
+        const { cls, y, m, data } = rep;
+        const { rows, dim, workingDays, dayTotals, avgPct } = data;
+
+        document.getElementById("report-title").textContent = `${SCHOOL} · कक्षा ${cls} · मासिक उपस्थिति पत्रक`;
+        document.getElementById("report-sub").textContent = `माह: ${MONTHS[m - 1]} ${y} · कार्य दिवस: ${workingDays.length}`;
+        document.getElementById("st-students").textContent = rows.length;
+        document.getElementById("st-days").textContent = workingDays.length;
+        document.getElementById("st-avg").textContent = avgPct + "%";
+
+        let head = `<tr><th class="stick">क्र.</th><th class="name stick" style="left:38px">छात्र/छात्रा का नाम</th><th>रोल</th>`;
+        for (let d = 1; d <= dim; d++) {
+          const dow = new Date(y, m - 1, d).getDay();
+          head += `<th class="${dow === 0 ? "sun" : ""}">${d}<small>${DOW[dow].slice(0, 2)}</small></th>`;
+        }
+        head += `<th>उपस्थित</th><th>कार्य दिवस</th><th>%</th></tr>`;
+        document.getElementById("reg-head").innerHTML = head;
+
+        const wd = workingDays.length;
+        document.getElementById("reg-body").innerHTML = rows.length ? rows.map((r, i) => {
+          let tr = `<tr><td class="stick">${i + 1}</td><td class="name stick" style="left:38px"><b>${esc(r.name)}</b><span>पिता: ${esc(r.fatherName)}</span></td><td>${esc(r.rollNo)}</td>`;
+          for (let d = 1; d <= dim; d++) {
+            const v = r.marks[d];
+            tr += v ? `<td class="${v === "P" ? "p" : "a"}">${v}</td>` : `<td class="off">–</td>`;
+          }
+          tr += `<td class="tot">${r.present}</td><td class="tot">${wd}</td><td class="tot">${r.pct}%</td></tr>`;
+          return tr;
+        }).join("") : `<tr><td colspan="${dim + 6}" class="empty">इस कक्षा में कोई बच्चा दर्ज नहीं है।</td></tr>`;
+
+        let foot = `<tr><td colspan="3" style="text-align:right">रोज़ कुल उपस्थित</td>`;
+        for (let d = 1; d <= dim; d++) foot += `<td>${dayTotals[d] !== undefined ? dayTotals[d] : "–"}</td>`;
+        foot += `<td>${data.totalPresent}</td><td></td><td>${avgPct}%</td></tr>`;
+        document.getElementById("reg-foot").innerHTML = rows.length ? foot : "";
+
+        reportCard.classList.remove("hidden");
+      }
+
+      async function makeReport() {
+        const cls = clsSel.value;
+        if (!cls) { setStatus("पहले कक्षा चुनें।", true); clsSel.focus(); return; }
+        const y = Number(yearSel.value), m = Number(monthSel.value);
+        makeBtn.disabled = true;
+        setStatus(`कक्षा ${cls} — ${MONTHS[m - 1]} ${y} की रिपोर्ट बन रही है...`);
+        try {
+          const [students, dayMap] = await Promise.all([fetchClassStudents(cls), fetchMonthAttendance(y, m)]);
+          const data = compute(students, dayMap, y, m);
+          lastReport = { cls, y, m, data };
+          renderReport(lastReport);
+          if (!data.workingDays.length) setStatus(`${MONTHS[m - 1]} ${y} में कोई उपस्थिति दर्ज नहीं मिली।`, true);
+          else setStatus("");
+        } catch (err) {
+          console.error(err);
+          setStatus("रिपोर्ट नहीं बन सकी, इंटरनेट जाँचें और दोबारा कोशिश करें।", true);
+        } finally {
+          makeBtn.disabled = false;
+        }
+      }
+
+      function downloadReportCsv() {
+        if (!lastReport) return;
+        const { cls, y, m, data } = lastReport;
+        const dim = data.dim;
+        const headers = ["क्र.", "छात्र/छात्रा का नाम", "पिता का नाम", "कक्षा", "रोल नं."];
+        for (let d = 1; d <= dim; d++) headers.push(String(d));
+        headers.push("कुल उपस्थित", "कार्य दिवस", "प्रतिशत");
+        const rows = data.rows.map((r, i) => {
+          const line = [i + 1, r.name, r.fatherName, cls, r.rollNo];
+          for (let d = 1; d <= dim; d++) line.push(r.marks[d] || "-");
+          line.push(r.present, data.workingDays.length, r.pct + "%");
+          return line;
+        });
+        const totalRow = ["", "रोज़ कुल उपस्थित", "", "", ""];
+        for (let d = 1; d <= dim; d++) totalRow.push(data.dayTotals[d] !== undefined ? data.dayTotals[d] : "-");
+        totalRow.push(data.totalPresent, "", data.avgPct + "%");
+        rows.push(totalRow);
+        downloadExcelCsv(`GMS-Haripura-Class-${cls}-${MONTHS[m - 1]}-${y}-Monthly-Attendance.csv`, headers, rows);
+      }
+
+      async function makeSummary() {
+        const y = Number(yearSel.value), m = Number(monthSel.value);
+        summaryBtn.disabled = true;
+        setStatus(`सभी कक्षाओं का ${MONTHS[m - 1]} ${y} का सारांश बन रहा है...`);
+        try {
+          const [stuSnap, dayMap] = await Promise.all([db.collection("students").get(), fetchMonthAttendance(y, m)]);
+          const byClass = {};
+          for (let c = 1; c <= 8; c++) byClass[c] = [];
+          stuSnap.docs.forEach((d) => {
+            const x = d.data();
+            const c = Number(x.class);
+            if (byClass[c]) byClass[c].push({ id: d.id });
+          });
+          const days = Object.keys(dayMap).map(Number);
+          const wd = days.length;
+          const rows = [];
+          for (let c = 1; c <= 8; c++) {
+            const list = byClass[c];
+            let presentDays = 0;
+            days.forEach((d) => { list.forEach((s) => { if (dayMap[d].has(s.id)) presentDays++; }); });
+            const avgDaily = wd ? (presentDays / wd) : 0;
+            const pct = (wd && list.length) ? Math.round((presentDays / (wd * list.length)) * 100) : 0;
+            rows.push({ cls: c, students: list.length, wd, presentDays, avgDaily: Math.round(avgDaily * 10) / 10, pct });
+          }
+          lastSummary = { y, m, rows };
+          document.getElementById("sum-title").textContent = `${SCHOOL} · सभी कक्षाओं का सारांश`;
+          document.getElementById("sum-sub").textContent = `माह: ${MONTHS[m - 1]} ${y} · कार्य दिवस: ${wd}`;
+          document.getElementById("sum-body").innerHTML = rows.map((r) =>
+            `<tr><td>कक्षा ${r.cls}</td><td class="num">${r.students}</td><td class="num">${r.wd}</td><td class="num">${r.presentDays}</td><td class="num">${r.avgDaily}</td><td class="num"><b>${r.pct}%</b></td></tr>`
+          ).join("");
+          summaryCard.classList.remove("hidden");
+          setStatus(wd ? "" : `${MONTHS[m - 1]} ${y} में कोई उपस्थिति दर्ज नहीं मिली।`, !wd);
+        } catch (err) {
+          console.error(err);
+          setStatus("सारांश नहीं बन सका, इंटरनेट जाँचें और दोबारा कोशिश करें।", true);
+        } finally {
+          summaryBtn.disabled = false;
+        }
+      }
+
+      function downloadSummaryCsv() {
+        if (!lastSummary) return;
+        const { y, m, rows } = lastSummary;
+        downloadExcelCsv(
+          `GMS-Haripura-All-Classes-${MONTHS[m - 1]}-${y}-Summary.csv`,
+          ["कक्षा", "कुल बच्चे", "कार्य दिवस", "कुल उपस्थित दिन", "औसत रोज़ उपस्थित", "औसत उपस्थिति %"],
+          rows.map((r) => [r.cls, r.students, r.wd, r.presentDays, r.avgDaily, r.pct + "%"])
+        );
+      }
+
+      makeBtn.addEventListener("click", makeReport);
+      summaryBtn.addEventListener("click", makeSummary);
+      document.getElementById("dl-csv-btn").addEventListener("click", downloadReportCsv);
+      document.getElementById("dl-sum-btn").addEventListener("click", downloadSummaryCsv);
+      document.getElementById("print-btn").addEventListener("click", () => window.print());
+
+      // कक्षा/माह बदलने पर पुरानी रिपोर्ट छुपा दें
+      [clsSel, monthSel, yearSel].forEach((el) => el.addEventListener("change", () => {
+        reportCard.classList.add("hidden");
+        summaryCard.classList.add("hidden");
+        lastReport = null;
+        lastSummary = null;
+        setStatus("");
+      }));
+    }
+  </script>
+</body>
+</html>
