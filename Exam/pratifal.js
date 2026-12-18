@@ -6,8 +6,8 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const opts=(a,ph)=>`<option value="">${ph}</option>`+a.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join('');
 const kk=(c,s,e)=>`${c}_${s}_${e}`;
 function page(on,cb){
-  document.body.insertAdjacentHTML('afterbegin',`<header><h1>सीखने के प्रतिफल | GMS HARIPURA</h1><nav>${[['pratifal-master.html','मास्टर सेटअप'],['pratifal-entry.html','अंक भरें'],['pratifal-report.html','रिपोर्ट'],['../home.html','होम']].map(([h,t])=>`<a href="${h}"${h==on?' class="on"':''}>${t}</a>`).join('')}<button id="out">लॉगआउट</button></nav></header>`);
-  $('out').onclick=async()=>{await auth.signOut();location.href='../index.html'};
+  document.body.insertAdjacentHTML('afterbegin',`<header><h1>सीखने के प्रतिफल | GMS HARIPURA</h1><nav>${[['pratifal-master.html','मास्टर सेटअप'],['pratifal-entry.html','अंक भरें'],['pratifal-report.html','रिपोर्ट'],['../home.html','होम']].map(([h,t])=>`<a href="${h}"${h==on?' class="on"':''}>${t}</a>`).join('')}<button id="lgo">लॉगआउट</button></nav></header>`);
+  $('lgo').onclick=async()=>{await auth.signOut();location.href='../index.html'};
   auth.onAuthStateChanged(u=>u?cb(u):location.href='../index.html');
 }
 function bar(cb){
