@@ -1,0 +1,29 @@
+*{box-sizing:border-box;margin:0}
+body{font-family:Mukta,system-ui,sans-serif;background:#eef1f6;color:#14213d;padding-bottom:30px;line-height:1.5}
+header{background:#14213d;border-bottom:4px solid #e8890c;padding:10px 14px;color:#fff}
+header h1{font-size:1.15rem}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:8px}
+nav a,nav button{flex:none;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:99px;padding:6px 14px;font:inherit;text-decoration:none;cursor:pointer}
+nav a.on{background:#e8890c;color:#14213d;font-weight:700}
+main{max-width:1100px;margin:14px auto;padding:0 12px;display:grid;gap:12px}
+.card{background:#fff;border:1px solid #dde3ee;border-radius:12px;padding:14px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{width:72px}
+select,input{width:100%;min-height:42px;padding:6px 10px;border:1.5px solid #c8d1e2;border-radius:8px;font:inherit;background:#fff;color:#14213d}
+.btn{min-height:42px;padding:8px 16px;border:0;border-radius:8px;background:#0f766e;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn.s{background:#e9edf5;color:#14213d}
+.btn.on{background:#14213d}
+.msg{font-weight:600;color:#0b5a54;min-height:22px}
+.msg.e{color:#b42318}
+.w{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{padding:7px 8px;border-bottom:1px solid #dde3ee;text-align:left;vertical-align:top}
+th{background:#14213d;color:#fff;white-space:nowrap}
+td input[type=number]{width:64px;min-height:36px;padding:4px 6px}
+td input[type=checkbox]{width:20px;min-height:20px}
+td.n{position:sticky;left:0;background:#fff;white-space:nowrap;font-weight:700}
+.ok{background:#dcf5e7;color:#0f5f38}.pt{background:#fdf0dc;color:#8a4b00}.no{background:#fde4e1;color:#9a1c12}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:700;font-size:.85rem;white-space:nowrap}
+.bad{border-color:#b42318!important}
+@media(max-width:600px){.bar{grid-template-columns:1fr}}

@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>मास्टर सेटअप</title><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="pratifal.css"><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script defer src="../firebase-config.js"></script><script defer src="pratifal-data.js"></script><script defer src="pratifal.js"></script></head><body><main>
+<div class="card"><b>कक्षा, विषय और परीक्षा चुनें</b><div class="bar"><select id="c"></select><select id="s"></select><select id="e"></select></div></div>
+<div class="card" id="box" hidden>
+<div class="row">कुल प्रश्न <input id="n" type="number" min="1" max="60"></div>
+<div class="row">त्वरित भरें: प्रश्न <input id="f" type="number" min="1"> से <input id="t" type="number" min="1"> तक <input id="m" type="number" min="0" step="0.5"> अंक <button class="btn s" id="fill">लागू करें</button></div>
+<div class="w"><table><thead><tr><th>प्र.</th><th>अंक</th><th>प्रतिफल 1</th><th>प्रतिफल 2 (वैकल्पिक)</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div>कुल अंक: <b id="tot">0</b></div>
+<button class="btn" id="save">सेव करें</button><p id="msg" class="msg"></p>
+</div>
+<div class="card"><b>प्रतिफल जोड़ें</b> <small>(ऊपर चुनी कक्षा और विषय में)</small>
+<input id="oc" placeholder="कोड, जैसे M-301"><input id="ot" placeholder="प्रतिफल का वाक्य">
+<button class="btn s" id="oadd">प्रतिफल जोड़ें</button><p id="om" class="msg"></p></div>
+<div class="card"><b>प्रतिशत सीमा</b>
+<div class="row">प्राप्त: <input id="gh" type="number"> % या ऊपर &nbsp; आंशिक: <input id="gl" type="number"> % या ऊपर <button class="btn s" id="gs">सेव करें</button></div><p id="gm" class="msg"></p></div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>page('pratifal-master.html',async()=>{
+let Q=[],OL=[],C,S,E;
+const tot=()=>$('tot').textContent=Q.reduce((a,q)=>a+(+q.marks||0),0);
+function draw(){
+ const o=OL.map(x=>`<option value="${esc(x.code)}">${esc(x.code)} ${esc(x.text.slice(0,45))}</option>`).join('');
+ $('tb').innerHTML=Q.map((q,i)=>`<tr><td>${i+1}</td><td><input type="number" min="0" step="0.5" value="${q.marks}" data-i="${i}"></td>`+[0,1].map(j=>`<td><select data-i="${i}" data-j="${j}"><option value="">-</option>${o}</select></td>`).join('')+'</tr>').join('');
+ $('tb').querySelectorAll('select').forEach(s=>s.value=Q[s.dataset.i].lo[s.dataset.j]||'');
+ $('n').value=Q.length;tot();
+}
+$('tb').oninput=e=>{const t=e.target,i=t.dataset.i;if(t.tagName=='SELECT')Q[i].lo[t.dataset.j]=t.value;else Q[i].marks=+t.value;tot()};
+$('n').onchange=()=>{const n=Math.max(1,Math.min(60,+$('n').value||1));while(Q.length<n)Q.push({marks:1,lo:[]});Q.length=n;draw()};
+$('fill').onclick=()=>{const f=+$('f').value,t=+$('t').value,m=$('m').value;if(!f||!t||m==='')return;for(let i=f;i<=Math.min(t,Q.length);i++)Q[i-1].marks=+m;draw()};
+bar(async(c,s,e)=>{C=c;S=s;E=e;$('msg').textContent='';
+ OL=await outcomes(c,s);
+ const d=await db.collection('lo_setup').doc(kk(c,s,e)).get();
+ Q=d.exists?d.data().q.map(x=>({marks:x.marks,lo:[...x.lo]})):Array.from({length:10},()=>({marks:1,lo:[]}));
+ $('box').hidden=false;draw()});
+$('save').onclick=async()=>{
+ const q=Q.map(x=>({marks:+x.marks||0,lo:[...new Set(x.lo.filter(Boolean))]}));
+ const m=$('msg');m.className='msg e';
+ if(q.some(x=>x.marks<=0)){m.textContent='हर प्रश्न के अंक 0 से ज़्यादा होने चाहिए।';return}
+ if(q.some(x=>!x.lo.length)&&!confirm('कुछ प्रश्नों में प्रतिफल नहीं चुना गया है, वे रिपोर्ट में नहीं गिने जाएँगे। फिर भी सेव करें?'))return;
+ const k=kk(C,S,E);
+ if(!(await db.collection('lo_marks').where('key','==',k).limit(1).get()).empty&&!confirm('इस परीक्षा के अंक भरे जा चुके हैं। सेटअप बदलने से रिपोर्ट बदल सकती है। आगे बढ़ें?'))return;
+ try{await db.collection('lo_setup').doc(k).set({cls:C,subj:S,exam:E,q,total:q.reduce((a,x)=>a+x.marks,0),upd:Date.now()});m.className='msg';m.textContent='सेटअप सेव हो गया।'}
+ catch(err){m.textContent='सेव नहीं हुआ, इंटरनेट और अनुमति जाँचें।'}};
+$('oadd').onclick=async()=>{
+ const c=$('c').value,s=$('s').value,code=$('oc').value.trim(),text=$('ot').value.trim(),m=$('om');m.className='msg e';
+ if(!c||!s||!code||!text){m.textContent='कक्षा, विषय, कोड और प्रतिफल का वाक्य भरें।';return}
+ try{await db.collection('lo_outcomes').doc(c+'_'+s).set({list:firebase.firestore.FieldValue.arrayUnion({code,text})},{merge:true});
+ m.className='msg';m.textContent='प्रतिफल जुड़ गया।';$('oc').value=$('ot').value='';
+ if(C==c&&S==s){OL=await outcomes(c,s);draw()}}catch(err){m.textContent='सेव नहीं हुआ।'}};
+const g=await cfg();$('gh').value=g.hi;$('gl').value=g.lo;
+$('gs').onclick=async()=>{const hi=+$('gh').value,lo=+$('gl').value,m=$('gm');
+ if(!(hi>lo&&lo>=0&&hi<=100)){m.className='msg e';m.textContent='प्राप्त की सीमा आंशिक से बड़ी होनी चाहिए।';return}
+ await db.collection('lo_settings').doc('main').set({hi,lo});m.className='msg';m.textContent='सीमा सेव हो गई।'};
+}));
+</script></body></html>

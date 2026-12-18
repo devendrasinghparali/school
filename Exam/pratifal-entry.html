@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>अंक भरें</title><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="pratifal.css"><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script defer src="../firebase-config.js"></script><script defer src="pratifal-data.js"></script><script defer src="pratifal.js"></script></head><body>
+<main>
+<div class="card"><b>कक्षा, विषय और परीक्षा चुनें</b><div class="bar"><select id="c"></select><select id="s"></select><select id="e"></select></div><p id="msg" class="msg"></p></div>
+<div class="card w" id="box" hidden></div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>page('pratifal-entry.html',()=>{
+let Q=[],STU=[],M={},K,C,S,E;
+const msg=(t,e)=>{$('msg').className='msg'+(e?' e':'');$('msg').textContent=t};
+function draw(){
+ const h=Q.map((q,i)=>`<th>प्र.${i+1}<br><small>(${q.marks}) ${esc(q.lo.join(', '))}</small></th>`).join('');
+ const r=STU.map(s=>{const m=M[s.id]||{},a=!!m.absent;
+  return`<tr data-id="${s.id}"><td class="n">${s.roll}. ${esc(s.name)}</td>`+Q.map((q,i)=>`<td><input type="number" min="0" max="${q.marks}" step="0.5" value="${m.m&&m.m.length?m.m[i]:''}"${a?' disabled':''}></td>`).join('')+`<td class="t">${a?'-':(m.m||[]).reduce((x,y)=>x+y,0)}</td><td><input type="checkbox" class="ab"${a?' checked':''}></td><td><button class="btn s sv">${M[s.id]?'✔ अपडेट':'सेव'}</button></td></tr>`}).join('');
+ $('box').hidden=false;
+ $('box').innerHTML=`<table><thead><tr><th>बच्चा</th>${h}<th>कुल</th><th>अनुपस्थित</th><th></th></tr></thead><tbody>${r}</tbody></table>`;
+}
+const row=tr=>[...tr.querySelectorAll('input[type=number]')];
+$('box').oninput=e=>{const tr=e.target.closest('tr');if(!tr)return;
+ const ab=tr.querySelector('.ab').checked;row(tr).forEach(i=>{if(e.target.classList.contains('ab'))i.disabled=ab});
+ tr.querySelector('.t').textContent=ab?'-':row(tr).reduce((a,i)=>a+(+i.value||0),0);
+ tr.querySelector('.sv').textContent='सेव'};
+$('box').onclick=async e=>{
+ const b=e.target.closest('.sv');if(!b)return;
+ const tr=b.closest('tr'),id=tr.dataset.id,s=STU.find(x=>x.id==id),ab=tr.querySelector('.ab').checked;
+ const ins=row(tr);let m=[];
+ if(!ab){
+  ins.forEach(i=>i.classList.remove('bad'));
+  const bad=ins.find((i,k)=>i.value===''||+i.value<0||+i.value>Q[k].marks);
+  if(bad){bad.classList.add('bad');bad.focus();msg(`${s.name}: हर प्रश्न का अंक भरें (0 से अधिकतम अंक तक, 0 भी लिखें)।`,1);return}
+  m=ins.map(i=>+i.value);
+ }
+ b.disabled=true;
+ try{const d={key:K,cls:C,subj:S,exam:E,sid:id,name:s.name,roll:s.roll,absent:ab,m,upd:Date.now()};
+  await db.collection('lo_marks').doc(K+'_'+id).set(d);M[id]=d;b.textContent='✔ अपडेट';msg(`${s.name} के अंक सेव हो गए।`)}
+ catch(err){msg('सेव नहीं हुआ, इंटरनेट और अनुमति जाँचें।',1)}
+ b.disabled=false};
+bar(async(c,s,e)=>{C=c;S=s;E=e;K=kk(c,s,e);$('box').hidden=true;msg('लोड हो रहा है...');
+ try{const d=await db.collection('lo_setup').doc(K).get();
+  if(!d.exists){msg('पहले मास्टर सेटअप में इस परीक्षा के प्रश्न और अंक सेट करें।',1);return}
+  Q=d.data().q;
+  const[a,b]=await Promise.all([db.collection('students').where('class','in',[c,+c]).get(),db.collection('lo_marks').where('key','==',K).get()]);
+  STU=a.docs.map(x=>({id:x.id,name:x.data().name||'',roll:+x.data().rollNo||0})).sort((p,q)=>p.roll-q.roll);
+  M={};b.docs.forEach(x=>M[x.data().sid]=x.data());
+  msg(`${STU.length} बच्चे, ${Q.length} प्रश्न।`);draw()}
+ catch(err){msg('डेटा लोड नहीं हो सका।',1)}});
+}));
+</script></body></html>

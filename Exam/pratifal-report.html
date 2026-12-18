@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>प्रतिफल रिपोर्ट</title><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="pratifal.css"><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script defer src="../firebase-config.js"></script><script defer src="pratifal-data.js"></script><script defer src="pratifal.js"></script></head><body>
+<main>
+<div class="card"><b>कक्षा, विषय और परीक्षा चुनें</b><div class="bar"><select id="c"></select><select id="s"></select><select id="e"></select></div><p id="msg" class="msg"></p></div>
+<div class="card" id="box" hidden>
+<div class="row"><button class="btn on" data-t="0">प्रतिफल के अनुसार</button><button class="btn s" data-t="1">विद्यार्थी के अनुसार</button><button class="btn s" data-t="2">प्रश्न के अनुसार</button><button class="btn s" id="csv">Excel (CSV)</button></div>
+<div class="w"><table id="out"></table></div></div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>page('pratifal-report.html',()=>{
+let Q,G,TX,PR,AB,CODES,tab=0;
+const pct=(st,code)=>{let o=0,m=0;Q.forEach((q,i)=>{if(q.lo.includes(code)){o+=+st.m[i]||0;m+=q.marks}});return m?o/m*100:0};
+const mx=code=>Q.reduce((a,q)=>a+(q.lo.includes(code)?q.marks:0),0);
+const T=(h,r)=>`<thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+function draw(){
+ let h,r;
+ if(tab==0){h=['कोड','प्रतिफल','प्रश्न','कुल अंक','प्राप्त','आंशिक','अप्राप्त','औसत %'];
+  r=CODES.map(c=>{const n=[0,0,0];let sum=0;PR.forEach(s=>{const p=pct(s,c);n[stOf(p,G)]++;sum+=p});
+   return[esc(c),esc(TX[c]||''),Q.map((q,i)=>q.lo.includes(c)?i+1:0).filter(Boolean).join(', '),mx(c),...n,PR.length?Math.round(sum/PR.length)+'%':'-']})}
+ else if(tab==1){h=['रोल','नाम','कुल अंक',...CODES];
+  const tot=Q.reduce((a,q)=>a+q.marks,0);
+  r=[...PR,...AB].sort((a,b)=>a.roll-b.roll).map(s=>s.absent?[s.roll,esc(s.name),'अनुपस्थित',...CODES.map(()=>'-')]:[s.roll,esc(s.name),s.m.reduce((a,b)=>a+b,0)+' / '+tot,...CODES.map(c=>chip(pct(s,c),G))])}
+ else{h=['प्र.','अंक','प्रतिफल','औसत अंक','औसत %'];
+  r=Q.map((q,i)=>{const a=PR.length?PR.reduce((x,s)=>x+(+s.m[i]||0),0)/PR.length:0;return[i+1,q.marks,esc(q.lo.join(', ')),a.toFixed(2),Math.round(a/q.marks*100)+'%']})}
+ $('out').innerHTML=T(h,r)}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=+b.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.className='btn '+(x==b?'on':'s'));draw()});
+$('csv').onclick=()=>{const t=[...$('out').querySelectorAll('tr')].map(r=>[...r.children].map(c=>'"'+c.innerText.replace(/"/g,'""').replace(/\n/g,' ')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+t],{type:'text/csv'}));a.download='pratifal-report.csv';a.click()};
+bar(async(c,s,e)=>{const m=$('msg');m.className='msg';m.textContent='लोड हो रहा है...';$('box').hidden=true;
+ try{const K=kk(c,s,e);
+  const[d,g,ol,ms]=await Promise.all([db.collection('lo_setup').doc(K).get(),cfg(),outcomes(c,s),db.collection('lo_marks').where('key','==',K).get()]);
+  if(!d.exists){m.className='msg e';m.textContent='इस परीक्षा का मास्टर सेटअप नहीं मिला।';return}
+  Q=d.data().q;G=g;TX={};ol.forEach(x=>TX[x.code]=x.text);
+  const all=ms.docs.map(x=>x.data());PR=all.filter(x=>!x.absent&&x.m.length==Q.length);AB=all.filter(x=>x.absent);
+  CODES=[...new Set(Q.flatMap(q=>q.lo))];
+  m.textContent=`${PR.length} बच्चों के अंक भरे गए, ${AB.length} अनुपस्थित। प्राप्त ${g.hi}% या ऊपर, आंशिक ${g.lo}% या ऊपर।`;
+  if(!all.length){m.className='msg e';m.textContent='अभी इस परीक्षा के अंक नहीं भरे गए।';return}
+  $('box').hidden=false;draw()}
+ catch(err){m.className='msg e';m.textContent='रिपोर्ट लोड नहीं हो सकी।'}});
+}));
+</script></body></html>
