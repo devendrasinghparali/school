@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>रिपोर्ट कार्ड</title><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Mukta,system-ui,sans-serif;background:#eef1f6;color:#14213d;padding-bottom:30px;line-height:1.5}
+header{background:#14213d;border-bottom:4px solid #e8890c;padding:10px 14px;color:#fff}
+header h1{font-size:1.15rem}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:8px}
+nav a,nav button{flex:none;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:99px;padding:6px 14px;font:inherit;text-decoration:none;cursor:pointer}
+nav a.on{background:#e8890c;color:#14213d;font-weight:700}
+main{max-width:1100px;margin:14px auto;padding:0 12px;display:grid;gap:12px}
+.card{background:#fff;border:1px solid #dde3ee;border-radius:12px;padding:14px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{width:72px}
+select,input{width:100%;min-height:42px;padding:6px 10px;border:1.5px solid #c8d1e2;border-radius:8px;font:inherit;background:#fff;color:#14213d}
+.btn{min-height:42px;padding:8px 16px;border:0;border-radius:8px;background:#0f766e;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.btn.s{background:#e9edf5;color:#14213d}
+.btn.on{background:#14213d}
+.msg{font-weight:600;color:#0b5a54;min-height:22px}
+.msg.e{color:#b42318}
+.w{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{padding:7px 8px;border-bottom:1px solid #dde3ee;text-align:left;vertical-align:top}
+th{background:#14213d;color:#fff;white-space:nowrap}
+td input[type=number]{width:64px;min-height:36px;padding:4px 6px}
+td input[type=checkbox]{width:20px;min-height:20px}
+td.n{position:sticky;left:0;background:#fff;white-space:nowrap;font-weight:700}
+.ok{background:#dcf5e7;color:#0f5f38}.pt{background:#fdf0dc;color:#8a4b00}.no{background:#fde4e1;color:#9a1c12}
+.chip{display:inline-block;padding:1px 9px;border-radius:99px;font-weight:700;font-size:.85rem;white-space:nowrap}
+.bad{border-color:#b42318!important}
+@media(max-width:600px){.bar{grid-template-columns:1fr}}
+</style><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><script defer src="../firebase-config.js"></script><script defer src="pratifal-data.js"></script><script defer src="pratifal.js?v=3"></script></head><style>
+#rc{display:grid;gap:12px}
+.hd{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.hd h2{font-size:1.4rem}
+.av{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#e6eefb;display:grid;place-items:center;font-size:2rem;font-weight:700;border:3px solid #e8890c}
+.at{margin-left:auto;text-align:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;flex:1}
+.tile{background:#f5f7fb;border-radius:10px;padding:10px;text-align:center}.tile b{display:block;font-size:1.6rem}
+.sum{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pb{height:8px;background:#e6eaf2;border-radius:9px;overflow:hidden;min-width:70px}.pb i{display:block;height:100%}
+.lg span{display:inline-flex;align-items:center;gap:5px;margin-right:12px}.lg i{width:12px;height:12px;border-radius:3px;display:inline-block}
+h3{font-size:1.08rem}small{color:#6b7690}
+@media print{header,.np{display:none}body{background:#fff}.card{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<body>
+<main>
+<div class="card np"><b>बच्चे का रिपोर्ट कार्ड</b>
+<div class="bar"><select id="c"></select><select id="st"></select><div class="row" style="flex-wrap:nowrap"><input id="af" type="date"><input id="at" type="date"></div></div>
+<small>उपस्थिति के दिन इन दो तारीख़ों के बीच गिने जाएँगे। उपस्थिति पेज पर जिस दिन उपस्थिति ली गई, वही दिन गिना जाता है।</small>
+<p id="msg" class="msg"></p><div class="row"><button class="btn s" id="pr">प्रिंट / PDF</button></div></div>
+<div id="rc"></div>
+</main>
+<script>
+document.addEventListener('DOMContentLoaded',()=>page('pratifal-card.html',async()=>{
+const COL=['#16794a','#e8890c','#b42318'];
+let ST=[];
+const d0=new Date(),iso=`${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}-${String(d0.getDate()).padStart(2,'0')}`;
+$('af').value='2026-04-01';$('at').value=iso;
+$('c').innerHTML=opts([3,4,5,6,7,8].map(x=>[x,'कक्षा '+x]),'कक्षा');$('st').innerHTML=opts([],'बच्चा');
+const msg=(t,e)=>{$('msg').className='msg'+(e?' e':'');$('msg').textContent=t};
+const donut=(a,t,sz=110)=>{const T=a.reduce((x,y)=>x+y[0],0),r=40,L=2*Math.PI*r;let o=0;
+ return`<svg viewBox="0 0 100 100" width="${sz}" height="${sz}"><circle cx="50" cy="50" r="${r}" fill="none" stroke="#e6eaf2" stroke-width="14"/>`+(T?a.map(([v,c])=>{const d=L*v/T,s=`<circle cx="50" cy="50" r="${r}" fill="none" stroke="${c}" stroke-width="14" stroke-dasharray="${d} ${L-d}" stroke-dashoffset="${-o}" transform="rotate(-90 50 50)"/>`;o+=d;return s}).join(''):'')+`<text x="50" y="56" text-anchor="middle" font-size="20" font-weight="700" fill="#14213d">${t}</text></svg>`};
+const bar1=p=>`<div class="pb"><i style="width:${Math.round(p)}%;background:${COL[stOf(p,G)]}"></i></div>`;
+let G;
+$('c').onchange=async()=>{const c=$('c').value;$('rc').innerHTML='';
+ if(!c){$('st').innerHTML=opts([],'बच्चा');return}
+ msg('बच्चे लोड हो रहे हैं...');
+ try{const a=await db.collection('students').where('class','in',[c,+c]).get();
+  ST=a.docs.map(x=>{const v=x.data();return{id:x.id,name:v.name||'',father:v.fatherName||'',roll:+v.rollNo||0,photo:v.photo||''}}).sort((p,q)=>p.roll-q.roll);
+  $('st').innerHTML=opts(ST.map(s=>[s.id,s.roll+'. '+s.name]),'बच्चा चुनें');msg('')}
+ catch(err){msg('बच्चों की सूची लोड नहीं हुई।',1)}};
+$('st').onchange=$('af').onchange=$('at').onchange=build;
+$('pr').onclick=()=>window.print();
+async function build(){
+ const id=$('st').value;if(!id)return;const s=ST.find(x=>x.id==id),c=$('c').value;
+ msg('रिपोर्ट कार्ड बन रहा है...');$('rc').innerHTML='';
+ try{
+  await loadEx();
+  const[g,ms,at]=await Promise.all([cfg(),db.collection('lo_marks').where('sid','==',id).get(),db.collection('attendance').get()]);
+  G=g;
+  const D=ms.docs.map(x=>x.data()).filter(d=>String(d.cls)==c);
+  const SU={};await Promise.all([...new Set(D.map(d=>d.key))].map(async k=>{const x=await db.collection('lo_setup').doc(k).get();if(x.exists)SU[k]=x.data().q}));
+  const subs=[...new Set(D.map(d=>d.subj))],TX={};
+  await Promise.all(subs.map(async u=>{(await outcomes(c,u)).forEach(o=>TX[u+o.code]=o.text)}));
+  const T=D.filter(d=>SU[d.key]).map(d=>({...d,q:SU[d.key],ix:EXL.findIndex(x=>x.id==d.exam),mx:SU[d.key].reduce((a,q)=>a+q.marks,0)})).sort((a,b)=>a.ix-b.ix);
+  T.forEach(t=>t.ob=t.absent?0:t.m.reduce((a,b)=>a+(+b||0),0));
+  let tot=0,pr=0;at.docs.forEach(x=>{if(x.id>=$('af').value&&x.id<=$('at').value){tot++;if((x.data().students||[]).includes(id))pr++}});
+  const ap=tot?pr/tot*100:0;
+  const oc=(t,code)=>{let o=0,m=0;t.q.forEach((q,i)=>{if(q.lo.includes(code)){o+=+t.m[i]||0;m+=q.marks}});return[o,m]};
+  const SB=Object.keys(SUBJ).filter(u=>subs.includes(u)).map(u=>{
+   const ts=T.filter(t=>t.subj==u),codes=[...new Set(ts.flatMap(t=>t.q.flatMap(q=>q.lo)))];
+   let so=0,sm=0;ts.forEach(t=>{if(!t.absent){so+=t.ob;sm+=t.mx}});
+   const rows=codes.map(code=>{let o=0,m=0;const cells=ts.map(t=>{if(t.absent)return{a:1};const[x,y]=oc(t,code);if(!y)return null;o+=x;m+=y;return{p:x/y*100}});return{code,cells,p:m?o/m*100:null}});
+   return{u,ts,rows,avg:sm?so/sm*100:null}});
+  const n=[0,0,0];SB.forEach(b=>b.rows.forEach(r=>{if(r.p!=null)n[stOf(r.p,g)]++}));
+  const av=s.photo?`<img class="av" src="${esc(s.photo)}" alt="">`:`<span class="av">${esc(s.name.charAt(0))}</span>`;
+  let h=`<div class="card"><div class="hd">${av}<div><h2>${esc(s.name)}</h2><div>पिता का नाम: ${esc(s.father)}</div><div>कक्षा ${esc(c)}, क्रमांक ${s.roll}</div><small>GMS HARIPURA | सीखने के प्रतिफल रिपोर्ट कार्ड</small></div>
+   <div class="at">${donut([[ap,'#0f766e']],Math.round(ap)+'%')}<div><b>उपस्थित ${pr} / ${tot} दिन</b></div></div></div></div>`;
+  if(!T.length){h+='<div class="card">इस बच्चे के अभी कोई टेस्ट के अंक नहीं भरे गए हैं।</div>';$('rc').innerHTML=h;msg('');return}
+  h+=`<div class="card"><h3>प्रतिफल की स्थिति (सभी टेस्ट मिलाकर)</h3><div class="sum">${donut(n.map((v,i)=>[v,COL[i]]),n[0]+n[1]+n[2],120)}
+   <div class="lg">${['प्राप्त','आंशिक','अप्राप्त'].map((x,i)=>`<div><span><i style="background:${COL[i]}"></i>${x}: <b>${n[i]}</b></span></div>`).join('')}</div>
+   <div class="tiles"><div class="tile"><b>${T.filter(t=>!t.absent).length}</b>दिए गए टेस्ट</div><div class="tile"><b>${T.filter(t=>t.absent).length}</b>अनुपस्थित टेस्ट</div></div></div>
+   <small>प्राप्त: ${g.hi}% या ऊपर, आंशिक: ${g.lo}% या ऊपर, अप्राप्त: ${g.lo}% से कम। प्रतिशत सभी टेस्ट के अंक जोड़कर निकला है।</small></div>`;
+  h+=`<div class="card"><h3>टेस्ट-वार प्रदर्शन</h3><div class="w"><table><thead><tr><th>परीक्षा</th><th>विषय</th><th>अंक</th><th>प्रतिशत</th></tr></thead><tbody>`+T.map(t=>t.absent?`<tr><td>${esc(exn(t.exam))}</td><td>${SUBJ[t.subj]}</td><td colspan="2"><span class="chip" style="background:#eee">अनुपस्थित</span></td></tr>`:`<tr><td>${esc(exn(t.exam))}</td><td>${SUBJ[t.subj]}</td><td>${t.ob} / ${t.mx}</td><td>${bar1(t.ob/t.mx*100)}${Math.round(t.ob/t.mx*100)}%</td></tr>`).join('')+`</tbody></table></div></div>`;
+  SB.forEach(b=>{
+   h+=`<div class="card"><h3>${SUBJ[b.u]}${b.avg==null?'':` <small>औसत ${Math.round(b.avg)}%</small>`}</h3>${b.avg==null?'':bar1(b.avg)}<div class="w"><table><thead><tr><th>प्रतिफल</th>${b.ts.map(t=>`<th>${esc(exn(t.exam))}</th>`).join('')}<th>कुल %</th><th>स्थिति</th></tr></thead><tbody>`+
+   b.rows.map(r=>`<tr><td><b>${esc(r.code)}</b><br><small>${esc((TX[b.u+r.code]||'').slice(0,80))}</small></td>${r.cells.map(x=>!x?'<td>-</td>':x.a?'<td><span class="chip" style="background:#eee">अनु.</span></td>':`<td><span class="chip ${['ok','pt','no'][stOf(x.p,g)]}">${Math.round(x.p)}%</span></td>`).join('')}<td>${r.p==null?'-':bar1(r.p)+Math.round(r.p)+'%'}</td><td>${r.p==null?'-':chip(r.p,g)}</td></tr>`).join('')+`</tbody></table></div></div>`});
+  const wk=SB.flatMap(b=>b.rows.filter(r=>r.p!=null&&stOf(r.p,g)==2).map(r=>`<li>${SUBJ[b.u]}: <b>${esc(r.code)}</b> ${esc((TX[b.u+r.code]||'').slice(0,80))}</li>`));
+  h+=`<div class="card"><h3>अभी अप्राप्त प्रतिफल</h3>${wk.length?'<ul style="padding-left:20px">'+wk.join('')+'</ul>':'कोई अप्राप्त प्रतिफल नहीं है।'}</div>`;
+  $('rc').innerHTML=h;msg('')}
+ catch(err){console.error(err);msg('रिपोर्ट कार्ड नहीं बन सका, इंटरनेट और अनुमति जाँचें।',1)}}
+}));
+</script></body></html>
