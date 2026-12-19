@@ -1,0 +1,13 @@
+<!-- हर पेज के <head> में डालें (खासकर /home वाले पेज में) -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1e40af">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+
+<!-- </body> से ठीक पहले डालें -->
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    });
+  }
+</script>
