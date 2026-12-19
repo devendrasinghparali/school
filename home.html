@@ -5,6 +5,9 @@ title: home page
 <!DOCTYPE html>
 <html lang="hi">
 <head>
+  <link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#1e40af">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#14213d" />
@@ -329,6 +332,13 @@ title: home page
       var el = document.getElementById("today-text");
       if (el) el.textContent = days[n.getDay()] + ", " + n.getDate() + " " + months[n.getMonth()] + " " + n.getFullYear();
     })();
+  </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    });
+  }
   </script>
 </body>
 </html>
