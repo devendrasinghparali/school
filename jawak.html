@@ -275,6 +275,7 @@ title: jawak
     <section class="card opts">
       <div id="edit-banner" class="banner hidden"></div>
       <label class="check"><input type="checkbox" id="only-body" /> केवल विवरण/एप्लीकेशन छापें (स्कूल का नाम, क्रमांक और दिनांक के बिना)</label>
+      <p id="only-warn" class="banner hidden">⚠️ अभी स्कूल का नाम, डाइस कोड, क्रमांक और दिनांक नहीं छपेंगे। पूरा पत्र छापने के लिए ऊपर का टिक हटाएँ।</p>
       <div class="action-row">
         <button type="button" id="save-btn" class="btn btn-primary">जावक सेव करें</button>
         <button type="button" id="pdf-btn" class="btn btn-success">PDF डाउनलोड (A4)</button>
@@ -370,6 +371,11 @@ title: jawak
       try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (e) {}
       try { document.execCommand("styleWithCSS", false, false); } catch (e) {}
 
+      // "केवल विवरण" चालू होने पर चेतावनी दिखाएँ
+      function syncOnlyWarn() {
+        $("only-warn").classList.toggle("hidden", !$("only-body").checked);
+      }
+
       // ---- भरी हुई जानकारी (एडिट करने योग्य) ----
       let draft = {};
       try { draft = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
@@ -379,7 +385,9 @@ title: jawak
       $("f-no").value = draft.no || "";
       $("f-date").value = todayISO();
       editor.innerHTML = draft.body || "";
-      $("only-body").checked = !!draft.onlyBody;
+      // पेज खुलने पर हमेशा पूरा पत्र (स्कूल का नाम सहित) छपेगा
+      $("only-body").checked = false;
+      syncOnlyWarn();
 
       function fitName() { nameEl.style.height = "auto"; nameEl.style.height = nameEl.scrollHeight + "px"; }
       fitName();
@@ -399,7 +407,7 @@ title: jawak
         }, 300);
       }
       ["f-name", "f-dise", "f-email", "f-no"].forEach((id) => $(id).addEventListener("input", () => { if (id === "f-name") fitName(); persist(); }));
-      $("only-body").addEventListener("change", persist);
+      $("only-body").addEventListener("change", () => { persist(); syncOnlyWarn(); });
       editor.addEventListener("input", persist);
 
       // सादा टेक्स्ट पेस्ट
@@ -735,6 +743,7 @@ title: jawak
         $("f-email").value = r.email || DEFAULTS.email;
         editor.innerHTML = clean(r.body);
         $("only-body").checked = !!r.onlyBody;
+        syncOnlyWarn();
         savedRange = null;
         fitName();
         persist();
@@ -821,6 +830,8 @@ title: jawak
         $("f-no").value = "";
         $("f-date").value = todayISO();
         editor.innerHTML = "";
+        $("only-body").checked = false;
+        syncOnlyWarn();
         savedRange = null;
         persist();
         setEditUI();
